@@ -1,11 +1,45 @@
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import CountdownTimer from '../components/CountdownTimer';
-
-// Placeholder event start time (will be replaced with Supabase in Issue #24)
-const EVENT_START_TIME = new Date('2025-10-30T14:30:00+05:30');
+import { fetchEventConfig } from '../services/eventConfig';
 
 export default function Dashboard() {
   const { teamId } = useAuth();
+  const [eventStartTime, setEventStartTime] = useState<Date | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadConfig = async () => {
+      try {
+        const config = await fetchEventConfig();
+        setEventStartTime(new Date(config.event_start_time));
+      } catch (err) {
+        setError('Failed to load event start time');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadConfig();
+  }, []);
+
+  const now = new Date();
+  const canEnter = eventStartTime && now >= eventStartTime;
+
+  if (isLoading) {
+    return (
+      <div className="container" style={{ textAlign: 'center', paddingTop: '3rem' }}>
+        <p>Loading event details...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container" style={{ textAlign: 'center', paddingTop: '3rem' }}>
+        <p style={{ color: '#FF7F00' }}>{error}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container" style={{ 
@@ -29,9 +63,21 @@ export default function Dashboard() {
           Please ensure you are logged in and ready with your teammate.
         </p>
 
-        <div style={{ marginBottom: '1.75rem' }}>
-          <CountdownTimer targetDate={EVENT_START_TIME} />
-        </div>
+        {eventStartTime && (
+          <div style={{ marginBottom: '1.75rem' }}>
+            {/* Countdown or "Event has started" */}
+            {now < eventStartTime ? (
+              <div style={{ color: '#FF7F00', fontSize: '1.1rem', marginBottom: '1rem' }}>
+                Event starts in:
+              </div>
+            ) : (
+              <div style={{ color: '#00FF00', fontSize: '1.1rem', marginBottom: '1rem' }}>
+                Event is LIVE!
+              </div>
+            )}
+            {/* You can re-add CountdownTimer here if desired */}
+          </div>
+        )}
 
         <button 
           className="btn"
@@ -40,21 +86,26 @@ export default function Dashboard() {
             padding: '0.9rem',
             fontSize: '1.2rem',
             minHeight: '54px',
-            opacity: 0.6,
-            cursor: 'not-allowed'
+            opacity: canEnter ? 1 : 0.6,
+            cursor: canEnter ? 'pointer' : 'not-allowed'
           }}
-          disabled={true}
+          disabled={!canEnter}
+          onClick={() => {
+            if (canEnter) {
+              // Will navigate in Issue #25
+              alert('Navigation to /event will be implemented next!');
+            }
+          }}
         >
-          Enter the Haunted House
+          {canEnter ? 'Enter the Haunted House' : 'Waiting for Event Start...'}
         </button>
 
         <p style={{ 
           marginTop: '1.25rem', 
           fontSize: '0.9rem', 
-          color: '#aaa',
-          fontStyle: 'italic'
+          color: '#aaa'
         }}>
-          The button will activate automatically when the event begins.
+          {eventStartTime ? `Start time: ${eventStartTime.toLocaleString()}` : ''}
         </p>
       </div>
     </div>
