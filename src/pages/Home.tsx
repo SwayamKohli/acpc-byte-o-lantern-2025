@@ -4,7 +4,7 @@ export default function Home() {
   return (
     <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem' }}>
       <h1 className="spooky-title">BYTE-O-LANTERN</h1>
-      <p style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '1.1rem' }}>
+      <p style={{ textAlign: 'center', marginBottom: '1.5rem', fontSize: '1.1rem', color: '#ddd' }}>
         Halloween Hack ‘n Solve by Amity Competitive Programming Club (ACPC)
       </p>
 
@@ -34,9 +34,52 @@ export default function Home() {
         />
       </div>
 
-      {/* Fallback Link */}
-      <p style={{ textAlign: 'center', fontSize: '0.95rem', color: '#aaa' }}>
-        Can't see the form?{' '}
+      {/* Event Overview */}
+      <div style={{ 
+        backgroundColor: '#000000', 
+        padding: '1.5rem', 
+        borderRadius: '12px',
+        marginBottom: '2rem'
+      }}>
+        <h2 className="section-header">Event Overview</h2>
+        <p style={{ textAlign: 'center', fontSize: '1rem', lineHeight: 1.6 }}>
+          Byte-o-Lantern is a Halloween-inspired coding adventure featuring themed logic puzzles.
+          Teams will solve algorithmic challenges in a spooky, interactive UI — no full code submission required!
+        </p>
+      </div>
+
+      {/* Key Details */}
+      <div style={{ 
+        backgroundColor: '#1A0A0A', 
+        padding: '1.5rem', 
+        borderRadius: '12px',
+        marginBottom: '2rem'
+      }}>
+        <h2 className="section-header">Key Details</h2>
+        <ul style={{ listStyle: 'none', padding: 0, fontSize: '1.05rem', lineHeight: 1.8 }}>
+          <li><strong>📅 Date:</strong> 30th October 2025</li>
+          <li><strong>👥 Team Size:</strong> Exactly 2 participants</li>
+          <li><strong>🎟️ Registration:</strong> Free of cost</li>
+        </ul>
+      </div>
+
+      {/* Rounds */}
+      <div style={{ 
+        backgroundColor: '#000000', 
+        padding: '1.5rem', 
+        borderRadius: '12px'
+      }}>
+        <h2 className="section-header">Rounds</h2>
+        <ul style={{ listStyle: 'none', padding: 0, fontSize: '1.05rem', lineHeight: 1.8 }}>
+          <li>• <strong>Spot the Curse:</strong> Find bugs in code snippets</li>
+          <li>• <strong>Spell Sequence:</strong> Compose spooky function calls</li>
+          <li>• <strong>Ghost Path:</strong> Solve visual algorithmic puzzles</li>
+        </ul>
+      </div>
+
+      {/* Fallback Link (small) */}
+      <p style={{ textAlign: 'center', fontSize: '0.9rem', color: '#888', marginTop: '2rem' }}>
+        Having trouble?{' '}
         <Link 
           to="/register" 
           style={{ color: '#FF7F00', textDecoration: 'underline' }}
@@ -44,21 +87,6 @@ export default function Home() {
           Register directly on Luma
         </Link>
       </p>
-
-      {/* Event Details (brief) */}
-      <div style={{ 
-        backgroundColor: '#000000', 
-        padding: '1.25rem', 
-        borderRadius: '12px',
-        marginTop: '2rem'
-      }}>
-        <h2 className="section-header">Event Details</h2>
-        <p style={{ textAlign: 'center', fontSize: '1rem' }}>
-          <strong>Date:</strong> 30th October 2025<br/>
-          <strong>Team Size:</strong> 2 participants<br/>
-          <strong>Entry:</strong> Free for all
-        </p>
-      </div>
     </div>
   );
 }
