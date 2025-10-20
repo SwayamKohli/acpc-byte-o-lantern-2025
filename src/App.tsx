@@ -4,12 +4,14 @@ import Dashboard from './pages/Dashboard';
 import EventHub from './pages/EventHub';
 import Results from './pages/Results';
 import ProtectedRoute from './components/ProtectedRoute';
+import Home from './pages/Home';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Public route */}
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
 
         {/* Protected routes */}
