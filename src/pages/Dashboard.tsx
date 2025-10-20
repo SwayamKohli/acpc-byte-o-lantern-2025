@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchEventConfig } from '../services/eventConfig';
+import supabase from '../services/supabaseClient';
+import { useNavigate } from 'react-router-dom';
 
 export default function Dashboard() {
   const { teamId } = useAuth();
   const [eventStartTime, setEventStartTime] = useState<Date | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const loadConfig = async () => {
@@ -14,6 +17,7 @@ export default function Dashboard() {
         const config = await fetchEventConfig();
         setEventStartTime(new Date(config.event_start_time));
       } catch (err) {
+        console.error(err);
         setError('Failed to load event start time');
       } finally {
         setIsLoading(false);
@@ -24,6 +28,25 @@ export default function Dashboard() {
 
   const now = new Date();
   const canEnter = eventStartTime && now >= eventStartTime;
+
+  // Added RPC trigger + navigation
+  const handleEnterEvent = async () => {
+    if (!teamId) return;
+
+    try {
+      const { error } = await supabase.rpc('start_team_event', {
+        input_team_id: teamId,
+      });
+
+      if (error) throw error;
+
+      // Navigate to event hub
+      navigate('/event');
+    } catch (err) {
+      alert('Failed to start event. Please try again.');
+      console.error('Start event error:', err);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -42,22 +65,27 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="container" style={{ 
-      paddingTop: '2.5rem', 
-      paddingBottom: '2.5rem',
-      textAlign: 'center'
-    }}>
+    <div
+      className="container"
+      style={{
+        paddingTop: '2.5rem',
+        paddingBottom: '2.5rem',
+        textAlign: 'center',
+      }}
+    >
       <h1 className="spooky-title">BYTE-O-LANTERN</h1>
-      
-      <div style={{ 
-        backgroundColor: '#000000', 
-        padding: '1.75rem', 
-        borderRadius: '12px',
-        maxWidth: '600px',
-        margin: '0 auto'
-      }}>
+
+      <div
+        style={{
+          backgroundColor: '#000000',
+          padding: '1.75rem',
+          borderRadius: '12px',
+          maxWidth: '600px',
+          margin: '0 auto',
+        }}
+      >
         <h2 className="section-header">Welcome, Team {teamId}!</h2>
-        
+
         <p style={{ marginBottom: '1.5rem', lineHeight: 1.6, color: '#ddd' }}>
           Get ready for the challenge. The event will begin shortly.  
           Please ensure you are logged in and ready with your teammate.
@@ -65,7 +93,6 @@ export default function Dashboard() {
 
         {eventStartTime && (
           <div style={{ marginBottom: '1.75rem' }}>
-            {/* Countdown or "Event has started" */}
             {now < eventStartTime ? (
               <div style={{ color: '#FF7F00', fontSize: '1.1rem', marginBottom: '1rem' }}>
                 Event starts in:
@@ -75,36 +102,32 @@ export default function Dashboard() {
                 Event is LIVE!
               </div>
             )}
-            {/* You can re-add CountdownTimer here if desired */}
           </div>
         )}
 
-        <button 
+        <button
           className="btn"
-          style={{ 
+          onClick={canEnter ? handleEnterEvent : undefined}
+          disabled={!canEnter}
+          style={{
             width: '100%',
             padding: '0.9rem',
             fontSize: '1.2rem',
             minHeight: '54px',
             opacity: canEnter ? 1 : 0.6,
-            cursor: canEnter ? 'pointer' : 'not-allowed'
-          }}
-          disabled={!canEnter}
-          onClick={() => {
-            if (canEnter) {
-              // Will navigate in Issue #25
-              alert('Navigation to /event will be implemented next!');
-            }
+            cursor: canEnter ? 'pointer' : 'not-allowed',
           }}
         >
           {canEnter ? 'Enter the Haunted House' : 'Waiting for Event Start...'}
         </button>
 
-        <p style={{ 
-          marginTop: '1.25rem', 
-          fontSize: '0.9rem', 
-          color: '#aaa'
-        }}>
+        <p
+          style={{
+            marginTop: '1.25rem',
+            fontSize: '0.9rem',
+            color: '#aaa',
+          }}
+        >
           {eventStartTime ? `Start time: ${eventStartTime.toLocaleString()}` : ''}
         </p>
       </div>
