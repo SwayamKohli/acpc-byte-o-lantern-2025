@@ -5,6 +5,7 @@ import EventHub from './pages/EventHub';
 import Results from './pages/Results';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
+import RegisterRedirect from './pages/RegisterRedirect';
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         {/* Public route */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<RegisterRedirect />} />
 
         {/* Protected routes */}
         <Route
