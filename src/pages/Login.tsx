@@ -12,6 +12,11 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!teamId.trim() || !password) {
+      setError('Please enter both Team ID and Password');
+      return;
+    }
+
     setIsSubmitting(true);
     setError('');
 
@@ -19,45 +24,111 @@ export default function Login() {
     if (success) {
       navigate('/dashboard');
     } else {
-      setError('Invalid Team ID or Password');
+      setError('Invalid Team ID or Password. Check your email for credentials.');
     }
     setIsSubmitting(false);
   };
 
   return (
-    <div className="container" style={{ paddingTop: '3rem' }}>
-      <h2 className="section-header">Team Login</h2>
-      <form onSubmit={handleSubmit} style={{ maxWidth: '400px', margin: '0 auto' }}>
-        <div style={{ marginBottom: '1rem' }}>
-          <input
-            type="text"
-            placeholder="Team ID (e.g., BL-2025-001)"
-            value={teamId}
-            onChange={(e) => setTeamId(e.target.value)}
-            className="w-full p-3 rounded bg-gray-800 border border-gray-700 text-white"
-            required
-          />
-        </div>
-        <div style={{ marginBottom: '1.5rem' }}>
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 rounded bg-gray-800 border border-gray-700 text-white"
-            required
-          />
-        </div>
-        {error && <p style={{ color: '#FF7F00', textAlign: 'center', marginBottom: '1rem' }}>{error}</p>}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="btn w-full"
-          style={{ padding: '0.75rem', fontSize: '1.1rem' }}
-        >
-          {isSubmitting ? 'Logging in...' : 'Enter the Haunted House'}
-        </button>
-      </form>
+    <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '2.5rem' }}>
+      <h1 className="spooky-title">BYTE-O-LANTERN</h1>
+      
+      <div style={{ 
+        backgroundColor: '#000000', 
+        padding: '1.75rem', 
+        borderRadius: '12px',
+        maxWidth: '500px',
+        margin: '0 auto'
+      }}>
+        <h2 className="section-header">Team Login</h2>
+        <p style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#ccc' }}>
+          Enter the credentials shared to you
+        </p>
+
+        <form onSubmit={handleSubmit}>
+          <div style={{ marginBottom: '1.25rem' }}>
+            <label 
+              htmlFor="teamId" 
+              style={{ display: 'block', marginBottom: '0.5rem', color: '#FF7F00' }}
+            >
+              Team ID
+            </label>
+            <input
+              id="teamId"
+              type="text"
+              value={teamId}
+              onChange={(e) => setTeamId(e.target.value)}
+              placeholder="e.g., BL-2025-001"
+              className="w-full p-3 rounded bg-gray-900 border border-gray-700 text-white"
+              style={{ fontSize: '16px', minHeight: '48px' }}
+              required
+            />
+          </div>
+
+          <div style={{ marginBottom: '1.5rem' }}>
+            <label 
+              htmlFor="password" 
+              style={{ display: 'block', marginBottom: '0.5rem', color: '#FF7F00' }}
+            >
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full p-3 rounded bg-gray-900 border border-gray-700 text-white"
+              style={{ fontSize: '16px', minHeight: '48px' }}
+              required
+            />
+          </div>
+
+          {error && (
+            <div style={{ 
+              backgroundColor: 'rgba(138, 3, 3, 0.2)', 
+              color: '#FF7F00', 
+              padding: '0.75rem', 
+              borderRadius: '6px',
+              marginBottom: '1.25rem',
+              textAlign: 'center'
+            }}>
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="btn"
+            style={{ 
+              width: '100%', 
+              padding: '0.85rem', 
+              fontSize: '1.15rem',
+              minHeight: '52px'
+            }}
+          >
+            {isSubmitting ? 'Authenticating...' : 'Enter the Haunted House'}
+          </button>
+        </form>
+
+        <p style={{ 
+          textAlign: 'center', 
+          marginTop: '1.5rem', 
+          fontSize: '0.9rem', 
+          color: '#aaa' 
+        }}>
+          Haven’t registered?{' '}
+          <a 
+            href="https://luma.com/zcqxximk" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            style={{ color: '#FF7F00', textDecoration: 'underline' }}
+          >
+            Register for Byte-o-Lantern
+          </a>
+        </p>
+      </div>
     </div>
   );
 }
