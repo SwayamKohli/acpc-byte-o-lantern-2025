@@ -1,9 +1,16 @@
 import { Link } from 'react-router-dom';
+import CountdownTimer from '../components/CountdownTimer';
 
 export default function Home() {
+  const eventStartTime = new Date('2025-10-30T14:30:00+05:30'); // IST Time
+
   return (
     <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem' }}>
       <h1 className="spooky-title">BYTE-O-LANTERN</h1>
+
+      {/* Countdown Timer */}
+      <CountdownTimer targetDate={eventStartTime} />
+
       <p style={{ textAlign: 'center', marginBottom: '1.5rem', fontSize: '1.1rem', color: '#ddd' }}>
         Halloween Hack ‘n Solve by Amity Competitive Programming Club (ACPC)
       </p>
@@ -52,7 +59,7 @@ export default function Home() {
       <div style={{ 
         backgroundColor: '#1A0A0A', 
         padding: '1.5rem', 
-        borderRadius: '12px',
+        borderRadius: '12px', 
         marginBottom: '2rem'
       }}>
         <h2 className="section-header">Key Details</h2>
@@ -77,7 +84,7 @@ export default function Home() {
         </ul>
       </div>
 
-      {/* Fallback Link (small) */}
+      {/* Fallback Link */}
       <p style={{ textAlign: 'center', fontSize: '0.9rem', color: '#888', marginTop: '2rem' }}>
         Having trouble?{' '}
         <Link 
