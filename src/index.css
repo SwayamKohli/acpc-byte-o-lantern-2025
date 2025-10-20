@@ -1,68 +1,102 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  /* Event Poster Colors */
+  --color-pumpkin: #FF7F00;
+  --color-deep-brown: #1A0A0A;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  /* Fonts */
+  --font-sans: 'Creepster', cursive;
+  --font-body: 'Inter', sans-serif;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Transitions */
+  --transition: all 0.3s ease;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
+  background-color: var(--color-deep-brown);
+  color: var(--color-white);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
   min-height: 100vh;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* Prevent iOS zoom on input focus */
+input,
+textarea,
+select {
+  font-size: 16px !important;
 }
 
-button {
+/* Spooky button base */
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--color-pumpkin);
+  color: var(--color-black);
+  border: none;
   border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+  font-weight: bold;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  transition: var(--transition);
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--font-body);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+.btn:hover {
+  background-color: #FF9933; /* Slightly lighter orange */
+  transform: scale(1.03);
+}
+
+/* Responsive container */
+.container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Spooky title (poster-style) */
+.spooky-title {
+  font-family: var(--font-sans);
+  font-size: 2.5rem;
+  color: var(--color-white); 
+  text-align: center;
+  margin-bottom: 1.5rem;
+  animation: float 6s ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(255, 127, 0, 0.7); /* Orange glow */
+}
+
+.spooky-title:hover {
+  color: var(--color-pumpkin);
+  text-shadow: 0 0 12px rgba(255, 127, 0, 1);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Poster-style section headers (e.g., "Spot the Curse") */
+.section-header {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  color: var(--color-pumpkin);
+  text-align: center;
+  margin: 1.5rem 0;
+  letter-spacing: 1px;
+}
+
+/* Mobile-first responsive breakpoints */
+@media (min-width: 640px) {
+  .spooky-title { font-size: 3.5rem; }
+  .section-header { font-size: 2rem; }
 }
