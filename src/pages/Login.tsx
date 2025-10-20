@@ -24,7 +24,7 @@ export default function Login() {
     if (success) {
       navigate('/dashboard');
     } else {
-      setError('Invalid Team ID or Password. Check your email for credentials.');
+      setError('Invalid Team ID or Password. Check your credentials again.');
     }
     setIsSubmitting(false);
   };
