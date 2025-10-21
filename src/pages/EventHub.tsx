@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchTeamProgress, fetchCurrentPuzzle } from '../services/puzzleLoader';
+import supabase  from '../services/supabaseClient';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
 import SpookyFeedback from '../components/SpookyFeedback';
 
 export default function EventHub() {
   const { teamId } = useAuth();
+  const navigate = useNavigate();
 
   const [progress, setProgress] = useState<TeamProgress | null>(null);
   const [currentPuzzle, setCurrentPuzzle] = useState<Puzzle | null>(null);
@@ -14,7 +17,7 @@ export default function EventHub() {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [answer, setAnswer] = useState('');
 
-  // --- New submission-related state ---
+  // --- Feedback + Submission State ---
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSpookyEffect, setShowSpookyEffect] = useState(false);
@@ -31,31 +34,41 @@ export default function EventHub() {
     localStorage.setItem('byteo_muted', String(newMuted));
   };
 
-  // --- Fetch progress + puzzle ---
-  useEffect(() => {
-    const loadPuzzle = async () => {
-      if (!teamId) return;
-      try {
-        setLoading(true);
-        setError(null);
+  // --- Load puzzle (reusable) ---
+  const loadPuzzle = useCallback(async () => {
+    if (!teamId) return;
+    try {
+      setLoading(true);
+      setError(null);
 
-        const prog = await fetchTeamProgress(teamId);
-        setProgress(prog);
+      const prog = await fetchTeamProgress(teamId);
+      setProgress(prog);
 
-        const puzzle = await fetchCurrentPuzzle(
-          prog.current_round,
-          prog.current_question_index
-        );
-        setCurrentPuzzle(puzzle);
-      } catch (err) {
-        console.error('Failed to load puzzle:', err);
-        setError('Failed to load puzzle. Please refresh.');
-      } finally {
-        setLoading(false);
+      // Redirect if event completed
+      if (prog.event_completed_at) {
+        navigate('/results');
+        return;
       }
-    };
+
+      const puzzle = await fetchCurrentPuzzle(
+        prog.current_round,
+        prog.current_question_index
+      );
+      setCurrentPuzzle(puzzle);
+      setAnswer('');
+      setFeedbackMessage(null);
+    } catch (err) {
+      console.error('Failed to load puzzle:', err);
+      setError('Failed to load next puzzle. Please refresh.');
+    } finally {
+      setLoading(false);
+    }
+  }, [teamId, navigate]);
+
+  // --- Initial Load ---
+  useEffect(() => {
     loadPuzzle();
-  }, [teamId]);
+  }, [loadPuzzle]);
 
   // --- Timer ---
   useEffect(() => {
@@ -63,7 +76,7 @@ export default function EventHub() {
     const start = new Date(progress.event_started_at);
 
     const interval = setInterval(() => {
-      const elapsed = Math.floor((new Date().getTime() - start.getTime()) / 1000);
+      const elapsed = Math.floor((Date.now() - start.getTime()) / 1000);
       setTimeElapsed(elapsed);
     }, 1000);
 
@@ -91,7 +104,7 @@ export default function EventHub() {
     }
   };
 
-  // --- Dynamic Answer Input Renderer ---
+  // --- Dynamic Answer Input ---
   const renderAnswerInput = (type: string) => {
     const commonProps = {
       value: answer,
@@ -152,24 +165,51 @@ export default function EventHub() {
     }
   };
 
-  // --- Submission Handler ---
+  // --- Submission Handler with Auto-Advance ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!answer.trim()) return;
+    if (!answer.trim() || !currentPuzzle) return;
 
     setIsSubmitting(true);
     setFeedbackMessage(null);
 
     try {
-      // 🔮 Simulate server validation for preview
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      // 🔮 Call Supabase function to check answer
+      const { data, error: checkError } = await supabase.rpc('check_answer', {
+        input_team_id: teamId,
+        input_answer: answer.trim()
+      });
 
-      // Temporary success flow
-      setFeedbackMessage('🎃 The spirits are pleased! Correct!');
-      setShowSpookyEffect(true);
-      setAnswer('');
+      if (checkError) {
+        console.error('Check failed:', checkError);
+        setFeedbackMessage('👻 Server error. Please try again.');
+        return;
+      }
+
+      const is_correct = data?.is_correct;
+
+      if (is_correct) {
+        setFeedbackMessage('Correct! Advancing...');
+        setShowSpookyEffect(true);
+
+        // 🧩 Advance team progress
+        const { error: advanceError } = await supabase.rpc('advance_team_progress', {
+          input_team_id: teamId
+        });
+
+        if (advanceError) {
+          console.error('Advance failed:', advanceError);
+          setFeedbackMessage('Correct! But failed to advance. Please refresh.');
+          return;
+        }
+
+        // 🔄 Load next puzzle
+        await loadPuzzle();
+      } else {
+        setFeedbackMessage('😱 Not quite... Try again!');
+      }
     } catch (err) {
-      console.error(err);
+      console.error('Submit failed:', err);
       setFeedbackMessage('👻 Something went wrong. Try again.');
     } finally {
       setIsSubmitting(false);
@@ -233,7 +273,6 @@ export default function EventHub() {
               fontSize: '1.25rem',
               fontWeight: 'bold',
               color: '#FF7F00',
-              fontFamily: 'var(--font-sans)',
               minWidth: '80px',
               textAlign: 'center'
             }}
@@ -316,13 +355,7 @@ export default function EventHub() {
           <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '800px' }}>
             {renderAnswerInput(currentPuzzle.answer_type)}
 
-            <div
-              style={{
-                marginTop: '1.25rem',
-                display: 'flex',
-                justifyContent: 'center'
-              }}
-            >
+            <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'center' }}>
               <button
                 type="submit"
                 disabled={isSubmitting}
