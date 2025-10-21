@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchTeamProgress, fetchCurrentPuzzle } from '../services/puzzleLoader';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
+import SpookyFeedback from '../components/SpookyFeedback';
 
 export default function EventHub() {
   const { teamId } = useAuth();
@@ -12,6 +13,19 @@ export default function EventHub() {
   const [error, setError] = useState<string | null>(null);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [answer, setAnswer] = useState('');
+  const [showSpookyEffect, setShowSpookyEffect] = useState(false);
+
+  // --- Mute state ---
+  const [isMuted, setIsMuted] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('byteo_muted') === 'true';
+  });
+
+  const toggleMute = () => {
+    const newMuted = !isMuted;
+    setIsMuted(newMuted);
+    localStorage.setItem('byteo_muted', String(newMuted));
+  };
 
   // --- Fetch progress + puzzle ---
   useEffect(() => {
@@ -174,6 +188,16 @@ export default function EventHub() {
     }
   };
 
+  // --- Submission Handler (Preview for Issue #35) ---
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!answer.trim()) return;
+    // For preview, just trigger spooky effect
+    setShowSpookyEffect(true);
+    // Here you'd normally validate and send to backend
+    setAnswer('');
+  };
+
   // --- Loading / Error States ---
   if (loading) {
     return (
@@ -191,11 +215,18 @@ export default function EventHub() {
     );
   }
 
-  // --- Ready to render puzzle ---
   const roundName = getRoundName(currentPuzzle.round);
 
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
+      {/* Spooky Overlay */}
+      {!isMuted && (
+        <SpookyFeedback
+          isVisible={showSpookyEffect}
+          onHidden={() => setShowSpookyEffect(false)}
+        />
+      )}
+
       {/* Header */}
       <header
         style={{
@@ -222,15 +253,38 @@ export default function EventHub() {
         </div>
         <div
           style={{
-            fontSize: '1.25rem',
-            fontWeight: 'bold',
-            color: '#FF7F00',
-            fontFamily: 'var(--font-sans)',
-            minWidth: '80px',
-            textAlign: 'center'
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem'
           }}
         >
-          {formatTime(timeElapsed)}
+          <div
+            style={{
+              fontSize: '1.25rem',
+              fontWeight: 'bold',
+              color: '#FF7F00',
+              fontFamily: 'var(--font-sans)',
+              minWidth: '80px',
+              textAlign: 'center'
+            }}
+          >
+            {formatTime(timeElapsed)}
+          </div>
+
+          {/* 🔇 Mute Toggle */}
+          <button
+            onClick={toggleMute}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: isMuted ? '#888' : '#FF7F00',
+              fontSize: '1.2rem',
+              cursor: 'pointer'
+            }}
+            aria-label={isMuted ? 'Unmute spooky sounds' : 'Mute spooky sounds'}
+          >
+            {isMuted ? '🔇' : '🔊'}
+          </button>
         </div>
       </header>
 
@@ -291,9 +345,33 @@ export default function EventHub() {
 
         {/* Dynamic Answer Input */}
         {currentPuzzle && (
-          <div style={{ width: '100%', maxWidth: '800px', marginTop: '1.5rem' }}>
+          <form
+            onSubmit={handleSubmit}
+            style={{ width: '100%', maxWidth: '800px', marginTop: '1.5rem' }}
+          >
             {renderAnswerInput(currentPuzzle.answer_type)}
-          </div>
+
+            <div
+              style={{
+                marginTop: '1.25rem',
+                display: 'flex',
+                justifyContent: 'center'
+              }}
+            >
+              <button
+                type="submit"
+                className="btn"
+                style={{
+                  width: '100%',
+                  padding: '0.9rem',
+                  fontSize: '1.2rem',
+                  minHeight: '54px'
+                }}
+              >
+                Submit Answer
+              </button>
+            </div>
+          </form>
         )}
       </main>
 
@@ -311,27 +389,6 @@ export default function EventHub() {
         }}
       >
         Submit your answer to continue...
-      </div>
-
-      {/* Submit Button */}
-      <div
-        style={{
-          padding: '1rem',
-          backgroundColor: '#000000',
-          borderTop: '1px solid #333'
-        }}
-      >
-        <button
-          className="btn"
-          style={{
-            width: '100%',
-            padding: '0.9rem',
-            fontSize: '1.2rem',
-            minHeight: '54px'
-          }}
-        >
-          Submit Answer
-        </button>
       </div>
     </div>
   );
