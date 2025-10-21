@@ -13,6 +13,10 @@ export default function EventHub() {
   const [error, setError] = useState<string | null>(null);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [answer, setAnswer] = useState('');
+
+  // --- New submission-related state ---
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSpookyEffect, setShowSpookyEffect] = useState(false);
 
   // --- Mute state ---
@@ -103,47 +107,22 @@ export default function EventHub() {
       case 'text':
         return (
           <>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                color: '#FF7F00'
-              }}
-            >
+            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#FF7F00' }}>
               Describe the bug or issue:
             </label>
-            <input
-              {...commonProps}
-              placeholder="e.g., Line 7: should be left = mid + 1"
-            />
+            <input {...commonProps} placeholder="e.g., Line 7: should be left = mid + 1" />
           </>
         );
 
       case 'sequence':
         return (
           <>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                color: '#FF7F00'
-              }}
-            >
+            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#FF7F00' }}>
               Compose your spooky function sequence:
             </label>
-            <input
-              {...commonProps}
-              placeholder="e.g., summonGhost(2); curse([1,2,3]);"
-            />
-            <p
-              style={{
-                fontSize: '0.85rem',
-                color: '#aaa',
-                marginTop: '0.5rem'
-              }}
-            >
-              Use provided functions like: summonGhost(n), curse(arr),
-              hauntTree(root)
+            <input {...commonProps} placeholder="e.g., summonGhost(2); curse([1,2,3]);" />
+            <p style={{ fontSize: '0.85rem', color: '#aaa', marginTop: '0.5rem' }}>
+              Use provided functions like: summonGhost(n), curse(arr), hauntTree(root)
             </p>
           </>
         );
@@ -152,34 +131,19 @@ export default function EventHub() {
       case 'array':
         return (
           <>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                color: '#FF7F00'
-              }}
-            >
+            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#FF7F00' }}>
               {type === 'path'
                 ? 'Enter path as directions (e.g., RRDLL):'
                 : 'Enter final array (e.g., [1,3,4]):'}
             </label>
-            <input
-              {...commonProps}
-              placeholder={type === 'path' ? 'RRDLLU' : '[1,3,4]'}
-            />
+            <input {...commonProps} placeholder={type === 'path' ? 'RRDLLU' : '[1,3,4]'} />
           </>
         );
 
       default:
         return (
           <>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                color: '#FF7F00'
-              }}
-            >
+            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#FF7F00' }}>
               Your answer:
             </label>
             <input {...commonProps} placeholder="Type your answer..." />
@@ -188,14 +152,28 @@ export default function EventHub() {
     }
   };
 
-  // --- Submission Handler (Preview for Issue #35) ---
-  const handleSubmit = (e: React.FormEvent) => {
+  // --- Submission Handler ---
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!answer.trim()) return;
-    // For preview, just trigger spooky effect
-    setShowSpookyEffect(true);
-    // Here you'd normally validate and send to backend
-    setAnswer('');
+
+    setIsSubmitting(true);
+    setFeedbackMessage(null);
+
+    try {
+      // 🔮 Simulate server validation for preview
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
+      // Temporary success flow
+      setFeedbackMessage('🎃 The spirits are pleased! Correct!');
+      setShowSpookyEffect(true);
+      setAnswer('');
+    } catch (err) {
+      console.error(err);
+      setFeedbackMessage('👻 Something went wrong. Try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // --- Loading / Error States ---
@@ -219,7 +197,7 @@ export default function EventHub() {
 
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
-      {/* Spooky Overlay */}
+      {/* Spooky Effect */}
       {!isMuted && (
         <SpookyFeedback
           isVisible={showSpookyEffect}
@@ -244,20 +222,12 @@ export default function EventHub() {
         }}
       >
         <div>
-          <span style={{ color: '#FF7F00', fontWeight: 'bold' }}>Team:</span>{' '}
-          <span>{teamId}</span>
+          <span style={{ color: '#FF7F00', fontWeight: 'bold' }}>Team:</span> {teamId}
         </div>
         <div>
-          <span style={{ color: '#FF7F00', fontWeight: 'bold' }}>Round:</span>{' '}
-          <span>{roundName}</span>
+          <span style={{ color: '#FF7F00', fontWeight: 'bold' }}>Round:</span> {roundName}
         </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem'
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div
             style={{
               fontSize: '1.25rem',
@@ -270,8 +240,6 @@ export default function EventHub() {
           >
             {formatTime(timeElapsed)}
           </div>
-
-          {/* 🔇 Mute Toggle */}
           <button
             onClick={toggleMute}
             style={{
@@ -345,10 +313,7 @@ export default function EventHub() {
 
         {/* Dynamic Answer Input */}
         {currentPuzzle && (
-          <form
-            onSubmit={handleSubmit}
-            style={{ width: '100%', maxWidth: '800px', marginTop: '1.5rem' }}
-          >
+          <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '800px' }}>
             {renderAnswerInput(currentPuzzle.answer_type)}
 
             <div
@@ -360,6 +325,7 @@ export default function EventHub() {
             >
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="btn"
                 style={{
                   width: '100%',
@@ -368,7 +334,7 @@ export default function EventHub() {
                   minHeight: '54px'
                 }}
               >
-                Submit Answer
+                {isSubmitting ? 'Checking...' : 'Submit Answer'}
               </button>
             </div>
           </form>
@@ -388,7 +354,7 @@ export default function EventHub() {
           justifyContent: 'center'
         }}
       >
-        Submit your answer to continue...
+        {feedbackMessage || 'Submit your answer to continue...'}
       </div>
     </div>
   );
