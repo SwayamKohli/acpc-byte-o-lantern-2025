@@ -13,12 +13,15 @@ export type TeamProgress = {
   current_round: number;
   current_question_index: number;
   event_started_at: string;
+  event_completed_at: string | null;
 };
 
 export async function fetchTeamProgress(teamId: string): Promise<TeamProgress> {
   const { data, error } = await supabase
     .from('byteo_event_state')
-    .select('current_round, current_question_index, event_started_at')
+    .select(
+      'current_round, current_question_index, event_started_at, event_completed_at'
+    )
     .eq('team_id', teamId)
     .single();
 
