@@ -11,6 +11,7 @@ export default function EventHub() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [timeElapsed, setTimeElapsed] = useState(0);
+  const [answer, setAnswer] = useState('');
 
   // --- Fetch progress + puzzle ---
   useEffect(() => {
@@ -69,6 +70,107 @@ export default function EventHub() {
         return 'Ghost Path';
       default:
         return 'Unknown Round';
+    }
+  };
+
+  // --- Dynamic Answer Input Renderer ---
+  const renderAnswerInput = (type: string) => {
+    const commonProps = {
+      value: answer,
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+        setAnswer(e.target.value),
+      className:
+        'w-full p-3 rounded bg-gray-900 border border-gray-700 text-white',
+      style: { fontSize: '16px', minHeight: '48px' } as React.CSSProperties,
+      required: true
+    };
+
+    switch (type) {
+      case 'text':
+        return (
+          <>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#FF7F00'
+              }}
+            >
+              Describe the bug or issue:
+            </label>
+            <input
+              {...commonProps}
+              placeholder="e.g., Line 7: should be left = mid + 1"
+            />
+          </>
+        );
+
+      case 'sequence':
+        return (
+          <>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#FF7F00'
+              }}
+            >
+              Compose your spooky function sequence:
+            </label>
+            <input
+              {...commonProps}
+              placeholder="e.g., summonGhost(2); curse([1,2,3]);"
+            />
+            <p
+              style={{
+                fontSize: '0.85rem',
+                color: '#aaa',
+                marginTop: '0.5rem'
+              }}
+            >
+              Use provided functions like: summonGhost(n), curse(arr),
+              hauntTree(root)
+            </p>
+          </>
+        );
+
+      case 'path':
+      case 'array':
+        return (
+          <>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#FF7F00'
+              }}
+            >
+              {type === 'path'
+                ? 'Enter path as directions (e.g., RRDLL):'
+                : 'Enter final array (e.g., [1,3,4]):'}
+            </label>
+            <input
+              {...commonProps}
+              placeholder={type === 'path' ? 'RRDLLU' : '[1,3,4]'}
+            />
+          </>
+        );
+
+      default:
+        return (
+          <>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#FF7F00'
+              }}
+            >
+              Your answer:
+            </label>
+            <input {...commonProps} placeholder="Type your answer..." />
+          </>
+        );
     }
   };
 
@@ -170,41 +272,29 @@ export default function EventHub() {
             }}
           >
             {currentPuzzle.media_url ? (
-              <img
-                src={currentPuzzle.media_url}
-                alt="Puzzle visual"
-                style={{ width: '100%', borderRadius: '8px' }}
-              />
+              <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+                <img
+                  src={currentPuzzle.media_url}
+                  alt="Ghost Path puzzle"
+                  style={{
+                    maxWidth: '100%',
+                    borderRadius: '8px',
+                    border: '1px solid #333'
+                  }}
+                />
+              </div>
             ) : (
               currentPuzzle.question_text
             )}
           </div>
         </div>
 
-        {/* Answer Input */}
-        <div style={{ width: '100%', maxWidth: '800px' }}>
-          <label
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              color: '#FF7F00'
-            }}
-          >
-            {currentPuzzle.answer_type === 'sequence'
-              ? 'Enter function sequence:'
-              : 'Your answer:'}
-          </label>
-          <input
-            type="text"
-            placeholder={
-              currentPuzzle.answer_type === 'sequence'
-                ? 'e.g., f1 -> f3 -> f2'
-                : 'Type your answer here'
-            }
-            className="w-full p-3 rounded bg-gray-900 border border-gray-700 text-white"
-            style={{ fontSize: '16px', minHeight: '48px' }}
-          />
-        </div>
+        {/* Dynamic Answer Input */}
+        {currentPuzzle && (
+          <div style={{ width: '100%', maxWidth: '800px', marginTop: '1.5rem' }}>
+            {renderAnswerInput(currentPuzzle.answer_type)}
+          </div>
+        )}
       </main>
 
       {/* Feedback Area */}
