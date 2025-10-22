@@ -15,7 +15,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if already logged in (from localStorage)
+    // Restore session from localStorage if present
     const saved = localStorage.getItem('byteo_team_id');
     if (saved) {
       setTeamId(saved);
@@ -24,20 +24,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = async (id: string, password: string): Promise<boolean> => {
-    // Call Supabase to verify credentials
-    const { data, error } = await supabase
-      .rpc('validate_team_credentials', { 
-        input_team_id: id, 
-        input_password: password 
+    try {
+      // Call Supabase RPC to validate team credentials
+      const { data, error } = await supabase.rpc('validate_team_credentials', {
+        input_team_id: id,
+        input_password: password,
       });
 
-    if (error || !data?.valid) {
+      // Supabase returns an array of rows (e.g., [{ valid: true }])
+      const isValid = data?.[0]?.valid === true;
+
+      if (error || !isValid) {
+        return false;
+      }
+
+      // Save login state
+      setTeamId(id);
+      localStorage.setItem('byteo_team_id', id);
+      return true;
+    } catch (err) {
+      console.error('Login error:', err);
       return false;
     }
-
-    setTeamId(id);
-    localStorage.setItem('byteo_team_id', id);
-    return true;
   };
 
   const logout = () => {
