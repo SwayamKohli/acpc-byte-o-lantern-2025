@@ -10,6 +10,7 @@ import { AdminAuthProvider } from './contexts/AdminAuth';
 import AdminLayout from './components/AdminLayout';
 import AdminQuestions from './pages/admin/AdminQuestions';
 import AdminTeams from './pages/admin/AdminTeams';
+import AdminResults from './pages/admin/AdminResults';
 
 function App() {
   return (
@@ -45,22 +46,22 @@ function App() {
             </ProtectedRoute>
           }
         />
+       {/* Admin routes */}
+        <Route
+          path="/admin/*"
+          element={
+            <AdminAuthProvider>
+              <AdminLayout>
+                <Routes>
+                  <Route path="questions" element={<AdminQuestions />} />
+                  <Route path="teams" element={<AdminTeams />} />
+                  <Route path="results" element={<AdminResults />} />
+                </Routes>
+              </AdminLayout>
+            </AdminAuthProvider>
+          }
+        />
       </Routes>
-      // Wrap admin routes
-      <Route
-        path="/admin/*"
-        element={
-          <AdminAuthProvider>
-            <AdminLayout>
-              <Routes>
-                <Route path="questions" element={<AdminQuestions />} />
-                <Route path="teams" element={<AdminTeams />} />
-                <Route path="results" element={<AdminResults />} />
-              </Routes>
-            </AdminLayout>
-          </AdminAuthProvider>
-        }
-      />
     </BrowserRouter>
   );
 }
