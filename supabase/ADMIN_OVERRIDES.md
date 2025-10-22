@@ -1,0 +1,1 @@
+Confirmed is_disqualified and manual_score_adjustment columns in byteo_final_results.
