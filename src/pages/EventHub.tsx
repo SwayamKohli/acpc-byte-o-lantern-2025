@@ -2,13 +2,16 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchTeamProgress, fetchCurrentPuzzle } from '../services/puzzleLoader';
-import supabase  from '../services/supabaseClient';
+import supabase from '../services/supabaseClient';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
 import SpookyFeedback from '../components/SpookyFeedback';
+import { usePerformanceMode } from '../hooks/usePerformanceMode'; 
 
 export default function EventHub() {
   const { teamId } = useAuth();
   const navigate = useNavigate();
+
+  const { isLowPerformance, togglePerformance } = usePerformanceMode();
 
   const [progress, setProgress] = useState<TeamProgress | null>(null);
   const [currentPuzzle, setCurrentPuzzle] = useState<Puzzle | null>(null);
@@ -44,7 +47,6 @@ export default function EventHub() {
       const prog = await fetchTeamProgress(teamId);
       setProgress(prog);
 
-      // Redirect if event completed
       if (prog.event_completed_at) {
         navigate('/results');
         return;
@@ -65,7 +67,6 @@ export default function EventHub() {
     }
   }, [teamId, navigate]);
 
-  // --- Initial Load ---
   useEffect(() => {
     loadPuzzle();
   }, [loadPuzzle]);
@@ -86,32 +87,24 @@ export default function EventHub() {
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs
-      .toString()
-      .padStart(2, '0')}`;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   const getRoundName = (round: number) => {
     switch (round) {
-      case 1:
-        return 'Spot the Curse';
-      case 2:
-        return 'Spell Sequence';
-      case 3:
-        return 'Ghost Path';
-      default:
-        return 'Unknown Round';
+      case 1: return 'Spot the Curse';
+      case 2: return 'Spell Sequence';
+      case 3: return 'Ghost Path';
+      default: return 'Unknown Round';
     }
   };
 
-  // --- Dynamic Answer Input ---
   const renderAnswerInput = (type: string) => {
     const commonProps = {
       value: answer,
       onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
         setAnswer(e.target.value),
-      className:
-        'w-full p-3 rounded bg-gray-900 border border-gray-700 text-white',
+      className: 'w-full p-3 rounded bg-gray-900 border border-gray-700 text-white',
       style: { fontSize: '16px', minHeight: '48px' } as React.CSSProperties,
       required: true
     };
@@ -126,7 +119,6 @@ export default function EventHub() {
             <input {...commonProps} placeholder="e.g., Line 7: should be left = mid + 1" />
           </>
         );
-
       case 'sequence':
         return (
           <>
@@ -139,7 +131,6 @@ export default function EventHub() {
             </p>
           </>
         );
-
       case 'path':
       case 'array':
         return (
@@ -152,7 +143,6 @@ export default function EventHub() {
             <input {...commonProps} placeholder={type === 'path' ? 'RRDLLU' : '[1,3,4]'} />
           </>
         );
-
       default:
         return (
           <>
@@ -165,7 +155,6 @@ export default function EventHub() {
     }
   };
 
-  // --- Submission Handler with Auto-Advance ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!answer.trim() || !currentPuzzle) return;
@@ -174,7 +163,6 @@ export default function EventHub() {
     setFeedbackMessage(null);
 
     try {
-      // 🔮 Call Supabase function to check answer
       const { data, error: checkError } = await supabase.rpc('check_answer', {
         input_team_id: teamId,
         input_answer: answer.trim()
@@ -190,9 +178,10 @@ export default function EventHub() {
 
       if (is_correct) {
         setFeedbackMessage('Correct! Advancing...');
-        setShowSpookyEffect(true);
+        if (!isLowPerformance) {
+          setShowSpookyEffect(true); // 🎃 Only show if not in performance mode
+        }
 
-        // 🧩 Advance team progress
         const { error: advanceError } = await supabase.rpc('advance_team_progress', {
           input_team_id: teamId
         });
@@ -203,7 +192,6 @@ export default function EventHub() {
           return;
         }
 
-        // 🔄 Load next puzzle
         await loadPuzzle();
       } else {
         setFeedbackMessage('😱 Not quite... Try again!');
@@ -216,7 +204,6 @@ export default function EventHub() {
     }
   };
 
-  // --- Loading / Error States ---
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-spooky-bg">
@@ -237,8 +224,8 @@ export default function EventHub() {
 
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
-      {/* Spooky Effect */}
-      {!isMuted && (
+      {/* 🎃 Spooky Effect — only if not in performance mode */}
+      {!isMuted && !isLowPerformance && (
         <SpookyFeedback
           isVisible={showSpookyEffect}
           onHidden={() => setShowSpookyEffect(false)}
@@ -291,6 +278,20 @@ export default function EventHub() {
             aria-label={isMuted ? 'Unmute spooky sounds' : 'Mute spooky sounds'}
           >
             {isMuted ? '🔇' : '🔊'}
+          </button>
+          {/* Performance Toggle */}
+          <button
+            onClick={togglePerformance}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: isLowPerformance ? '#FF7F00' : '#888',
+              fontSize: '1.2rem',
+              cursor: 'pointer'
+            }}
+            aria-label={isLowPerformance ? 'Switch to normal mode' : 'Enable performance mode'}
+          >
+            {isLowPerformance ? '🐢' : '⚡'}
           </button>
         </div>
       </header>
@@ -350,7 +351,6 @@ export default function EventHub() {
           </div>
         </div>
 
-        {/* Dynamic Answer Input */}
         {currentPuzzle && (
           <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '800px' }}>
             {renderAnswerInput(currentPuzzle.answer_type)}
@@ -374,7 +374,6 @@ export default function EventHub() {
         )}
       </main>
 
-      {/* Feedback Area */}
       <div
         style={{
           padding: '0.75rem 1.5rem',
