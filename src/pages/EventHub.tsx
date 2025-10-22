@@ -5,7 +5,7 @@ import { fetchTeamProgress, fetchCurrentPuzzle } from '../services/puzzleLoader'
 import supabase from '../services/supabaseClient';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
 import SpookyFeedback from '../components/SpookyFeedback';
-import { usePerformanceMode } from '../hooks/usePerformanceMode'; 
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 
 export default function EventHub() {
   const { teamId } = useAuth();
@@ -47,6 +47,7 @@ export default function EventHub() {
       const prog = await fetchTeamProgress(teamId);
       setProgress(prog);
 
+      // Redirect if event completed
       if (prog.event_completed_at) {
         navigate('/results');
         return;
@@ -67,6 +68,7 @@ export default function EventHub() {
     }
   }, [teamId, navigate]);
 
+  // --- Initial Load ---
   useEffect(() => {
     loadPuzzle();
   }, [loadPuzzle]);
@@ -92,21 +94,32 @@ export default function EventHub() {
 
   const getRoundName = (round: number) => {
     switch (round) {
-      case 1: return 'Spot the Curse';
-      case 2: return 'Spell Sequence';
-      case 3: return 'Ghost Path';
-      default: return 'Unknown Round';
+      case 1:
+        return 'Spot the Curse';
+      case 2:
+        return 'Spell Sequence';
+      case 3:
+        return 'Ghost Path';
+      default:
+        return 'Unknown Round';
     }
   };
 
+  // --- Dynamic Answer Input with Keyboard Shortcut ---
   const renderAnswerInput = (type: string) => {
     const commonProps = {
       value: answer,
       onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
         setAnswer(e.target.value),
+      onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          handleSubmit(e as any);
+        }
+      },
       className: 'w-full p-3 rounded bg-gray-900 border border-gray-700 text-white',
       style: { fontSize: '16px', minHeight: '48px' } as React.CSSProperties,
-      required: true
+      required: true,
     };
 
     switch (type) {
@@ -117,8 +130,12 @@ export default function EventHub() {
               Describe the bug or issue:
             </label>
             <input {...commonProps} placeholder="e.g., Line 7: should be left = mid + 1" />
+            <p style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.25rem' }}>
+              💡 Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit
+            </p>
           </>
         );
+
       case 'sequence':
         return (
           <>
@@ -126,11 +143,15 @@ export default function EventHub() {
               Compose your spooky function sequence:
             </label>
             <input {...commonProps} placeholder="e.g., summonGhost(2); curse([1,2,3]);" />
+            <p style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.25rem' }}>
+              💡 Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit
+            </p>
             <p style={{ fontSize: '0.85rem', color: '#aaa', marginTop: '0.5rem' }}>
               Use provided functions like: summonGhost(n), curse(arr), hauntTree(root)
             </p>
           </>
         );
+
       case 'path':
       case 'array':
         return (
@@ -141,8 +162,12 @@ export default function EventHub() {
                 : 'Enter final array (e.g., [1,3,4]):'}
             </label>
             <input {...commonProps} placeholder={type === 'path' ? 'RRDLLU' : '[1,3,4]'} />
+            <p style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.25rem' }}>
+              💡 Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit
+            </p>
           </>
         );
+
       default:
         return (
           <>
@@ -150,11 +175,15 @@ export default function EventHub() {
               Your answer:
             </label>
             <input {...commonProps} placeholder="Type your answer..." />
+            <p style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.25rem' }}>
+              💡 Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit
+            </p>
           </>
         );
     }
   };
 
+  // --- Submission Handler with Auto-Advance ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!answer.trim() || !currentPuzzle) return;
@@ -163,9 +192,10 @@ export default function EventHub() {
     setFeedbackMessage(null);
 
     try {
+      // 🔮 Call Supabase function to check answer
       const { data, error: checkError } = await supabase.rpc('check_answer', {
         input_team_id: teamId,
-        input_answer: answer.trim()
+        input_answer: answer.trim(),
       });
 
       if (checkError) {
@@ -179,11 +209,12 @@ export default function EventHub() {
       if (is_correct) {
         setFeedbackMessage('Correct! Advancing...');
         if (!isLowPerformance) {
-          setShowSpookyEffect(true); // 🎃 Only show if not in performance mode
+          setShowSpookyEffect(true);
         }
 
+        // 🧩 Advance team progress
         const { error: advanceError } = await supabase.rpc('advance_team_progress', {
-          input_team_id: teamId
+          input_team_id: teamId,
         });
 
         if (advanceError) {
@@ -192,6 +223,7 @@ export default function EventHub() {
           return;
         }
 
+        // 🔄 Load next puzzle
         await loadPuzzle();
       } else {
         setFeedbackMessage('😱 Not quite... Try again!');
@@ -204,6 +236,7 @@ export default function EventHub() {
     }
   };
 
+  // --- Loading / Error States ---
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-spooky-bg">
@@ -224,7 +257,7 @@ export default function EventHub() {
 
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
-      {/* 🎃 Spooky Effect — only if not in performance mode */}
+      {/* Spooky Effect */}
       {!isMuted && !isLowPerformance && (
         <SpookyFeedback
           isVisible={showSpookyEffect}
@@ -245,7 +278,7 @@ export default function EventHub() {
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '0.5rem'
+          gap: '0.5rem',
         }}
       >
         <div>
@@ -261,7 +294,7 @@ export default function EventHub() {
               fontWeight: 'bold',
               color: '#FF7F00',
               minWidth: '80px',
-              textAlign: 'center'
+              textAlign: 'center',
             }}
           >
             {formatTime(timeElapsed)}
@@ -273,13 +306,12 @@ export default function EventHub() {
               border: 'none',
               color: isMuted ? '#888' : '#FF7F00',
               fontSize: '1.2rem',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             aria-label={isMuted ? 'Unmute spooky sounds' : 'Mute spooky sounds'}
           >
             {isMuted ? '🔇' : '🔊'}
           </button>
-          {/* Performance Toggle */}
           <button
             onClick={togglePerformance}
             style={{
@@ -287,7 +319,7 @@ export default function EventHub() {
               border: 'none',
               color: isLowPerformance ? '#FF7F00' : '#888',
               fontSize: '1.2rem',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             aria-label={isLowPerformance ? 'Switch to normal mode' : 'Enable performance mode'}
           >
@@ -304,7 +336,7 @@ export default function EventHub() {
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center'
+          alignItems: 'center',
         }}
       >
         <div
@@ -314,7 +346,7 @@ export default function EventHub() {
             backgroundColor: '#1A0A0A',
             borderRadius: '12px',
             padding: '1.5rem',
-            marginBottom: '1.5rem'
+            marginBottom: '1.5rem',
           }}
         >
           <h2 className="section-header" style={{ marginBottom: '1.25rem' }}>
@@ -330,7 +362,7 @@ export default function EventHub() {
               fontSize: '1rem',
               whiteSpace: 'pre',
               overflowX: 'auto',
-              color: '#FF7F00'
+              color: '#FF7F00',
             }}
           >
             {currentPuzzle.media_url ? (
@@ -341,7 +373,7 @@ export default function EventHub() {
                   style={{
                     maxWidth: '100%',
                     borderRadius: '8px',
-                    border: '1px solid #333'
+                    border: '1px solid #333',
                   }}
                 />
               </div>
@@ -351,6 +383,7 @@ export default function EventHub() {
           </div>
         </div>
 
+        {/* Dynamic Answer Input */}
         {currentPuzzle && (
           <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '800px' }}>
             {renderAnswerInput(currentPuzzle.answer_type)}
@@ -364,7 +397,7 @@ export default function EventHub() {
                   width: '100%',
                   padding: '0.9rem',
                   fontSize: '1.2rem',
-                  minHeight: '54px'
+                  minHeight: '54px',
                 }}
               >
                 {isSubmitting ? 'Checking...' : 'Submit Answer'}
@@ -374,6 +407,7 @@ export default function EventHub() {
         )}
       </main>
 
+      {/* Feedback Area */}
       <div
         style={{
           padding: '0.75rem 1.5rem',
@@ -383,7 +417,7 @@ export default function EventHub() {
           minHeight: '2rem',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center'
+          justifyContent: 'center',
         }}
       >
         {feedbackMessage || 'Submit your answer to continue...'}
