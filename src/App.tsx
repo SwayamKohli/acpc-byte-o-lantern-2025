@@ -6,6 +6,8 @@ import Results from './pages/Results';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import RegisterRedirect from './pages/RegisterRedirect';
+import { AdminAuthProvider } from './contexts/AdminAuth';
+import AdminLayout from './components/AdminLayout';
 
 function App() {
   return (
@@ -42,6 +44,21 @@ function App() {
           }
         />
       </Routes>
+      // Wrap admin routes
+      <Route
+        path="/admin/*"
+        element={
+          <AdminAuthProvider>
+            <AdminLayout>
+              <Routes>
+                <Route path="questions" element={<AdminQuestions />} />
+                <Route path="teams" element={<AdminTeams />} />
+                <Route path="results" element={<AdminResults />} />
+              </Routes>
+            </AdminLayout>
+          </AdminAuthProvider>
+        }
+      />
     </BrowserRouter>
   );
 }
