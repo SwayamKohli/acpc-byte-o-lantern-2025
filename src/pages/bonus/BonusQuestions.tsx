@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
 import EventFooter from '../../components/EventFooter';
+import { usePerformanceMode } from '../../hooks/usePerformanceMode'; 
 
 type BonusQuestion = {
   id: number;
@@ -8,6 +9,8 @@ type BonusQuestion = {
 };
 
 export default function BonusQuestions() {
+  const { isLowPerformance } = usePerformanceMode(); 
+
   const [questions, setQuestions] = useState<BonusQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -26,12 +29,11 @@ export default function BonusQuestions() {
     loadQuestions();
   }, []);
 
-  // Confetti / sparkle effect on typing
+  // Confetti / sparkle effect on typing — only if not in performance mode
   const handleAnswerChange = (id: number, value: string) => {
     setAnswers(prev => ({ ...prev, [id]: value }));
 
-    // Simple sparkle when user starts typing
-    if (value.length === 1) {
+    if (!isLowPerformance && value.length === 1) {
       const sparkle = document.createElement('div');
       sparkle.innerText = '✨';
       sparkle.style.position = 'fixed';
@@ -66,33 +68,35 @@ export default function BonusQuestions() {
     <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem', position: 'relative' }}>
       <h1 className="spooky-title">Spooky Trivia!</h1>
 
-      {/* Floating Ghosts Background */}
-      <div style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: -1,
-        overflow: 'hidden'
-      }}>
-        {[...Array(5)].map((_, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              fontSize: '2rem',
-              opacity: 0.1,
-              left: `${10 + i * 20}%`,
-              top: '-50px',
-              animation: `floatGhost${i} ${15 + i * 5}s infinite ease-in-out`
-            }}
-          >
-            👻
-          </div>
-        ))}
-      </div>
+      {/* Floating Ghosts Background — only if not in performance mode */}
+      {!isLowPerformance && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none',
+          zIndex: -1,
+          overflow: 'hidden'
+        }}>
+          {[...Array(5)].map((_, i) => (
+            <div
+              key={i}
+              style={{
+                position: 'absolute',
+                fontSize: '2rem',
+                opacity: 0.1,
+                left: `${10 + i * 20}%`,
+                top: '-50px',
+                animation: `floatGhost${i} ${15 + i * 5}s infinite ease-in-out`
+              }}
+            >
+              👻
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Questions Box */}
       <div style={{
@@ -122,7 +126,6 @@ export default function BonusQuestions() {
           </div>
         ))}
 
-        {/* Submit Button */}
         <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
           <button
             className="btn"
@@ -133,7 +136,6 @@ export default function BonusQuestions() {
           </button>
         </div>
 
-        {/* Share Button */}
         <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
           <button
             className="btn"
@@ -159,17 +161,20 @@ export default function BonusQuestions() {
         </div>
       </div>
 
-      {/* Floating Ghost Keyframes */}
-      <style>{`
-        ${[...Array(5)].map((_, i) => `
-          @keyframes floatGhost${i} {
-            0%, 100% { transform: translateY(0) translateX(0); }
-            25% { transform: translateY(${80 + i * 20}px) translateX(${i % 2 === 0 ? '-' : ''}30px); }
-            50% { transform: translateY(${120 + i * 10}px) translateX(${i % 2 === 0 ? '' : '-'}20px); }
-            75% { transform: translateY(${60 + i * 30}px) translateX(${i % 2 === 0 ? '-' : ''}40px); }
-          }
-        `).join('')}
-      `}</style>
+      {/* Floating Ghost Keyframes — only needed if ghosts are rendered */}
+      {!isLowPerformance && (
+        <style>{`
+          ${[...Array(5)].map((_, i) => `
+            @keyframes floatGhost${i} {
+              0%, 100% { transform: translateY(0) translateX(0); }
+              25% { transform: translateY(${80 + i * 20}px) translateX(${i % 2 === 0 ? '-' : ''}30px); }
+              50% { transform: translateY(${120 + i * 10}px) translateX(${i % 2 === 0 ? '' : '-'}20px); }
+              75% { transform: translateY(${60 + i * 30}px) translateX(${i % 2 === 0 ? '-' : ''}40px); }
+            }
+          `).join('')}
+        `}</style>
+      )}
+
       <EventFooter />
     </div>
   );
