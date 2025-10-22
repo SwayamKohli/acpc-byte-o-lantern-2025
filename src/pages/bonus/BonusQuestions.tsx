@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
+import EventFooter from '../../components/EventFooter';
 
 type BonusQuestion = {
   id: number;
@@ -169,7 +170,7 @@ export default function BonusQuestions() {
           }
         `).join('')}
       `}</style>
-
+      <EventFooter />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import supabase from '../services/supabaseClient';
+import EventFooter from '../components/EventFooter';
 
 type LeaderboardEntry = {
   team_id: string;
@@ -82,6 +83,7 @@ export default function Leaderboard() {
           🎓 All participants receive certificates.
         </p>
       </div>
+      <EventFooter />
     </div>
   );
 }

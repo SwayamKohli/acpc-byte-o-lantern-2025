@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import supabase from '../services/supabaseClient';
+import EventFooter from '../components/EventFooter';
 
 type FinalResult = {
   total_score: number;
@@ -137,6 +138,7 @@ export default function Results() {
           </a>
         </div>
       </div>
+      <EventFooter />
     </div>
   );
 }
