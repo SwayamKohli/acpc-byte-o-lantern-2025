@@ -12,6 +12,7 @@ import AdminQuestions from './pages/admin/AdminQuestions';
 import AdminTeams from './pages/admin/AdminTeams';
 import AdminResults from './pages/admin/AdminResults';
 import BonusFun from './pages/BonusFun';
+import BonusQuestions from './pages/bonus/BonusQuestions';
 
 function App() {
   return (
@@ -52,6 +53,14 @@ function App() {
         element={
           <ProtectedRoute>
             <BonusFun />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/bonus/questions"
+        element={
+          <ProtectedRoute>
+            <BonusQuestions />
           </ProtectedRoute>
         }
       />
