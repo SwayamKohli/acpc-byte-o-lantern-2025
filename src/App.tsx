@@ -11,6 +11,7 @@ import AdminLayout from './components/AdminLayout';
 import AdminQuestions from './pages/admin/AdminQuestions';
 import AdminTeams from './pages/admin/AdminTeams';
 import AdminResults from './pages/admin/AdminResults';
+import BonusFun from './pages/BonusFun';
 
 function App() {
   return (
@@ -46,6 +47,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+      <Route
+        path="/bonus"
+        element={
+          <ProtectedRoute>
+            <BonusFun />
+          </ProtectedRoute>
+        }
+      />
        {/* Admin routes */}
         <Route
           path="/admin/*"
