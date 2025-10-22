@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import RegisterRedirect from './pages/RegisterRedirect';
 import { AdminAuthProvider } from './contexts/AdminAuth';
 import AdminLayout from './components/AdminLayout';
+import AdminQuestions from './pages/admin/AdminQuestions';
 
 function App() {
   return (
