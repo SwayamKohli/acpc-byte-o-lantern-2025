@@ -1,3 +1,4 @@
+import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -14,59 +15,81 @@ import AdminResults from './pages/admin/AdminResults';
 import BonusFun from './pages/BonusFun';
 import BonusQuestions from './pages/bonus/BonusQuestions';
 import Leaderboard from './pages/Leaderboard';
+import Maintenance from './pages/Maintenance';
+import { useMaintenanceCheck } from './hooks/useMaintenanceCheck';
+
+function PublicWrapper({ children }: { children: React.ReactNode }) {
+  const { loading } = useMaintenanceCheck(false); // non-admin
+  if (loading) return <div>Loading...</div>;
+  return <>{children}</>;
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public route */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<RegisterRedirect />} />
-        <Route path="/leaderboard" element={<Leaderboard />} />
+        {/* Maintenance page */}
+        <Route path="/maintenance" element={<Maintenance />} />
+
+        {/* Public routes */}
+        <Route path="/" element={<PublicWrapper><Home /></PublicWrapper>} />
+        <Route path="/login" element={<PublicWrapper><Login /></PublicWrapper>} />
+        <Route path="/register" element={<PublicWrapper><RegisterRedirect /></PublicWrapper>} />
+        <Route path="/leaderboard" element={<PublicWrapper><Leaderboard /></PublicWrapper>} />
 
         {/* Protected routes */}
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
+            <PublicWrapper>
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            </PublicWrapper>
           }
         />
         <Route
           path="/event"
           element={
-            <ProtectedRoute>
-              <EventHub />
-            </ProtectedRoute>
+            <PublicWrapper>
+              <ProtectedRoute>
+                <EventHub />
+              </ProtectedRoute>
+            </PublicWrapper>
           }
         />
         <Route
           path="/results"
           element={
-            <ProtectedRoute>
-              <Results />
-            </ProtectedRoute>
+            <PublicWrapper>
+              <ProtectedRoute>
+                <Results />
+              </ProtectedRoute>
+            </PublicWrapper>
           }
         />
-      <Route
-        path="/bonus"
-        element={
-          <ProtectedRoute>
-            <BonusFun />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/bonus/questions"
-        element={
-          <ProtectedRoute>
-            <BonusQuestions />
-          </ProtectedRoute>
-        }
-      />
-       {/* Admin routes */}
+        <Route
+          path="/bonus"
+          element={
+            <PublicWrapper>
+              <ProtectedRoute>
+                <BonusFun />
+              </ProtectedRoute>
+            </PublicWrapper>
+          }
+        />
+        <Route
+          path="/bonus/questions"
+          element={
+            <PublicWrapper>
+              <ProtectedRoute>
+                <BonusQuestions />
+              </ProtectedRoute>
+            </PublicWrapper>
+          }
+        />
+
+        {/* Admin routes */}
         <Route
           path="/admin/*"
           element={
