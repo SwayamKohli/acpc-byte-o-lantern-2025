@@ -13,6 +13,7 @@ import AdminTeams from './pages/admin/AdminTeams';
 import AdminResults from './pages/admin/AdminResults';
 import BonusFun from './pages/BonusFun';
 import BonusQuestions from './pages/bonus/BonusQuestions';
+import Leaderboard from './pages/Leaderboard';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<RegisterRedirect />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
 
         {/* Protected routes */}
         <Route
