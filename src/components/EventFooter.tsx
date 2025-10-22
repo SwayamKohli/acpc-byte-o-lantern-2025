@@ -22,10 +22,29 @@ export default function EventFooter() {
         >
           💬 WhatsApp Group
         </a>
-        {
-        <a href="https://instagram.com/acpc_amity" target="_blank" rel="noopener">📸 Instagram</a>
-        }
+        <a 
+          href="https://instagram.com/acpc_amity" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          style={{ color: '#E1306C', textDecoration: 'underline' }}
+        >
+          📸 Instagram
+        </a>
       </div>
+
+      {/* Personal  — professional & subtle */}
+      <p style={{ marginTop: '1.25rem', fontSize: '0.85rem', color: '#666' }}>
+        Made with ❤️ by <strong>Swayam Kohli</strong><br/>
+        President ACPC<br/>
+        <a 
+          href="https://linkedin.com/in/swayam-kohli-939801292" 
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: '#FF7F00', textDecoration: 'underline' }}
+        >
+          🔗 Connect on LinkedIn
+        </a>
+      </p>
     </footer>
   );
 }
