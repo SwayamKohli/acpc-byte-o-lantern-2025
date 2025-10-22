@@ -25,21 +25,78 @@ export default function BonusQuestions() {
     loadQuestions();
   }, []);
 
+  // Confetti / sparkle effect on typing
   const handleAnswerChange = (id: number, value: string) => {
     setAnswers(prev => ({ ...prev, [id]: value }));
+
+    // Simple sparkle when user starts typing
+    if (value.length === 1) {
+      const sparkle = document.createElement('div');
+      sparkle.innerText = '✨';
+      sparkle.style.position = 'fixed';
+      sparkle.style.fontSize = '24px';
+      sparkle.style.pointerEvents = 'none';
+      sparkle.style.zIndex = '1000';
+      sparkle.style.left = `${Math.random() * 80 + 10}%`;
+      sparkle.style.top = `${Math.random() * 60 + 20}%`;
+      sparkle.style.opacity = '0';
+      sparkle.style.transition = 'opacity 1s, transform 1s';
+      sparkle.style.transform = 'translateY(-100px)';
+      document.body.appendChild(sparkle);
+
+      setTimeout(() => {
+        sparkle.style.opacity = '1';
+        sparkle.style.transform = 'translateY(-200px)';
+      }, 10);
+
+      setTimeout(() => sparkle.remove(), 2000);
+    }
   };
 
   if (loading) {
-    return <div className="container" style={{ textAlign: 'center', paddingTop: '3rem' }}>Loading spooky trivia...</div>;
+    return (
+      <div className="container" style={{ textAlign: 'center', paddingTop: '3rem' }}>
+        Loading spooky trivia...
+      </div>
+    );
   }
 
   return (
-    <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem' }}>
+    <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem', position: 'relative' }}>
       <h1 className="spooky-title">Spooky Trivia!</h1>
-      
-      <div style={{ 
-        backgroundColor: '#000000', 
-        padding: '1.5rem', 
+
+      {/* Floating Ghosts Background */}
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: -1,
+        overflow: 'hidden'
+      }}>
+        {[...Array(5)].map((_, i) => (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              fontSize: '2rem',
+              opacity: 0.1,
+              left: `${10 + i * 20}%`,
+              top: '-50px',
+              animation: `floatGhost${i} ${15 + i * 5}s infinite ease-in-out`
+            }}
+          >
+            👻
+          </div>
+        ))}
+      </div>
+
+      {/* Questions Box */}
+      <div style={{
+        backgroundColor: '#000000',
+        padding: '1.5rem',
         borderRadius: '12px',
         maxWidth: '700px',
         margin: '0 auto'
@@ -64,8 +121,9 @@ export default function BonusQuestions() {
           </div>
         ))}
 
+        {/* Submit Button */}
         <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-          <button 
+          <button
             className="btn"
             onClick={() => alert('Thanks for playing! 👻')}
             style={{ padding: '0.75rem 2rem' }}
@@ -73,7 +131,45 @@ export default function BonusQuestions() {
             Submit Answers (Just for Fun!)
           </button>
         </div>
+
+        {/* Share Button */}
+        <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
+          <button
+            className="btn"
+            onClick={() => {
+              const msg = "I survived Byte-o-Lantern! 👻 Can you solve the haunted puzzles? #ACPC #ByteOLantern";
+              if (navigator.share) {
+                navigator.share({ text: msg });
+              } else {
+                navigator.clipboard.writeText(msg).then(() => {
+                  alert('Share message copied to clipboard!');
+                });
+              }
+            }}
+            style={{
+              backgroundColor: '#FF7F00',
+              color: '#000',
+              padding: '0.6rem 1.5rem',
+              fontSize: '1rem'
+            }}
+          >
+            📤 Share Your Spooky Score!
+          </button>
+        </div>
       </div>
+
+      {/* Floating Ghost Keyframes */}
+      <style>{`
+        ${[...Array(5)].map((_, i) => `
+          @keyframes floatGhost${i} {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(${80 + i * 20}px) translateX(${i % 2 === 0 ? '-' : ''}30px); }
+            50% { transform: translateY(${120 + i * 10}px) translateX(${i % 2 === 0 ? '' : '-'}20px); }
+            75% { transform: translateY(${60 + i * 30}px) translateX(${i % 2 === 0 ? '-' : ''}40px); }
+          }
+        `).join('')}
+      `}</style>
+
     </div>
   );
 }
