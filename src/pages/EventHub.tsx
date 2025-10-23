@@ -8,6 +8,7 @@ import SpookyFeedback from '../components/SpookyFeedback';
 import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import BackToHome from '../components/BackToHome';
 import EventFooter from '../components/EventFooter';
+import VideoBackground from '../components/VideoBackground';
 
 export default function EventHub() {
   const { teamId } = useAuth();
@@ -259,6 +260,7 @@ export default function EventHub() {
 
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
+    <VideoBackground />
     <BackToHome />
       {/* Spooky Effect */}
       {!isMuted && !isLowPerformance && (
