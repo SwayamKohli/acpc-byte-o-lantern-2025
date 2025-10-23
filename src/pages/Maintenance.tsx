@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import supabase from '../services/supabaseClient';
+import EventFooter from '../components/EventFooter';
 
 export default function Maintenance() {
   const [message, setMessage] = useState('Event is temporarily paused.');
@@ -31,6 +32,7 @@ export default function Maintenance() {
           Please check back soon or contact ACPC organizers.
         </p>
       </div>
+    <EventFooter />
     </div>
   );
 }

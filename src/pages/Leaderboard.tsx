@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import supabase from '../services/supabaseClient';
 import EventFooter from '../components/EventFooter';
+import BackToHome from '../components/BackToHome';
 
 type LeaderboardEntry = {
   team_id: string;
@@ -37,6 +38,7 @@ export default function Leaderboard() {
 
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
+    <BackToHome />
       <h1 className="spooky-title">Haunt-o-Meter Leaderboard</h1>
       
       <div style={{ 

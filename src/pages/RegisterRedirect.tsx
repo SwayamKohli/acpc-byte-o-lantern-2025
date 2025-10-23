@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import BackToHome from '../components/BackToHome';
+import EventFooter from '../components/EventFooter';
 
 export default function RegisterRedirect() {
   return (
@@ -7,6 +9,7 @@ export default function RegisterRedirect() {
       paddingBottom: '3rem',
       textAlign: 'center'
     }}>
+    <BackToHome />
       <h1 className="spooky-title">Register for Byte-o-Lantern</h1>
       
       <div style={{ 
@@ -44,6 +47,7 @@ export default function RegisterRedirect() {
       <Link to="/" style={{ color: '#FF7F00', textDecoration: 'underline' }}>
         ← Back to Home
       </Link>
+    <EventFooter />
     </div>
   );
 }

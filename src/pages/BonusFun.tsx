@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import supabase from '../services/supabaseClient';
+import BackToHome from '../components/BackToHome';
+import EventFooter from '../components/EventFooter';
 
 export default function BonusFun() {
   const { teamId } = useAuth();
@@ -51,6 +53,7 @@ export default function BonusFun() {
 
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
+    <BackToHome />
       <h1 className="spooky-title">Bonus Fun!</h1>
       
       <div style={{ 
@@ -100,6 +103,7 @@ export default function BonusFun() {
           Winners get trophies & goodies! 🏆
         </p>
       </div>
+    <EventFooter />
     </div>
   );
 }

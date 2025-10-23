@@ -3,6 +3,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { fetchEventConfig } from '../services/eventConfig';
 import supabase from '../services/supabaseClient';
 import { useNavigate } from 'react-router-dom';
+import BackToHome from '../components/BackToHome';
+import EventFooter from '../components/EventFooter';
 
 export default function Dashboard() {
   const { teamId } = useAuth();
@@ -73,6 +75,7 @@ export default function Dashboard() {
         textAlign: 'center',
       }}
     >
+    <BackToHome />
       <h1 className="spooky-title">BYTE-O-LANTERN</h1>
 
       <div
@@ -131,6 +134,7 @@ export default function Dashboard() {
           {eventStartTime ? `Start time: ${eventStartTime.toLocaleString()}` : ''}
         </p>
       </div>
+    <EventFooter />
     </div>
   );
 }
