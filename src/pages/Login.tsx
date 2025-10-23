@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import BackToHome from '../components/BackToHome';
 import EventFooter from '../components/EventFooter';
+import VideoBackground from '../components/VideoBackground';
 
 export default function Login() {
   const [teamId, setTeamId] = useState('');
@@ -33,6 +34,7 @@ export default function Login() {
 
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '2.5rem' }}>
+    <VideoBackground />
     <BackToHome />
       <h1 className="spooky-title">BYTE-O-LANTERN</h1>
       

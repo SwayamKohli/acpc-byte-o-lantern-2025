@@ -43,10 +43,6 @@ export default function RegisterRedirect() {
           <strong>28th October at 12 AM IST!</strong>
         </p>
       </div>
-
-      <Link to="/" style={{ color: '#FF7F00', textDecoration: 'underline' }}>
-        ← Back to Home
-      </Link>
     <EventFooter />
     </div>
   );
