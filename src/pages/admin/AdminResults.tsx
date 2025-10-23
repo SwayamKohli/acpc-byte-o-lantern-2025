@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
+import EventFooter from '../../components/EventFooter';
 
 type Result = {
   team_id: string;
@@ -234,6 +235,7 @@ export default function AdminResults() {
           <li>🧾 All admin edits are logged in <code>byteo_admin_audit</code></li>
         </ul>
       </div>
+    <EventFooter />
     </div>
   );
 }

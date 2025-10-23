@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import CountdownTimer from '../components/CountdownTimer';
+import EventFooter from '../components/EventFooter';
 
 export default function Home() {
   const eventStartTime = new Date('2025-10-30T14:30:00+05:30'); // IST Time
@@ -94,6 +95,7 @@ export default function Home() {
           Register directly on Luma
         </Link>
       </p>
+    <EventFooter />
     </div>
   );
 }

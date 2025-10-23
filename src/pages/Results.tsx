@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import supabase from '../services/supabaseClient';
 import EventFooter from '../components/EventFooter';
+import BackToHome from '../components/BackToHome';
 
 type FinalResult = {
   total_score: number;
@@ -66,6 +67,7 @@ export default function Results() {
 
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
+    <BackToHome />
       <h1 className="spooky-title">Event Complete!</h1>
 
       <div

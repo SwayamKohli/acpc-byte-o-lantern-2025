@@ -1,6 +1,7 @@
 // src/pages/admin/AdminQuestions.tsx
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
+import EventFooter from '../../components/EventFooter';
 
 type Question = {
   id: number;
@@ -198,6 +199,7 @@ export default function AdminQuestions() {
           </div>
         ))}
       </div>
+    <EventFooter />
     </div>
   );
 }

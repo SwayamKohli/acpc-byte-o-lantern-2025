@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import BackToHome from '../components/BackToHome';
+import EventFooter from '../components/EventFooter';
 
 export default function Login() {
   const [teamId, setTeamId] = useState('');
@@ -31,6 +33,7 @@ export default function Login() {
 
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '2.5rem' }}>
+    <BackToHome />
       <h1 className="spooky-title">BYTE-O-LANTERN</h1>
       
       <div style={{ 
@@ -129,6 +132,7 @@ export default function Login() {
           </a>
         </p>
       </div>
+    <EventFooter />
     </div>
   );
 }

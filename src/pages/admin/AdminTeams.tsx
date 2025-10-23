@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
+import EventFooter from '../../components/EventFooter';
 
 type Team = {
   id: string;
@@ -140,6 +141,7 @@ export default function AdminTeams() {
           </div>
         ))}
       </div>
+    <EventFooter />
     </div>
   );
 }

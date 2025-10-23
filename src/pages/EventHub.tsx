@@ -6,6 +6,8 @@ import supabase from '../services/supabaseClient';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
 import SpookyFeedback from '../components/SpookyFeedback';
 import { usePerformanceMode } from '../hooks/usePerformanceMode';
+import BackToHome from '../components/BackToHome';
+import EventFooter from '../components/EventFooter';
 
 export default function EventHub() {
   const { teamId } = useAuth();
@@ -257,6 +259,7 @@ export default function EventHub() {
 
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
+    <BackToHome />
       {/* Spooky Effect */}
       {!isMuted && !isLowPerformance && (
         <SpookyFeedback
@@ -422,6 +425,7 @@ export default function EventHub() {
       >
         {feedbackMessage || 'Submit your answer to continue...'}
       </div>
+    <EventFooter />
     </div>
   );
 }
