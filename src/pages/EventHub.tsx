@@ -6,7 +6,6 @@ import supabase from '../services/supabaseClient';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
 import SpookyFeedback from '../components/SpookyFeedback';
 import { usePerformanceMode } from '../hooks/usePerformanceMode';
-import BackToHome from '../components/BackToHome';
 import EventFooter from '../components/EventFooter';
 import VideoBackground from '../components/VideoBackground';
 
@@ -189,25 +188,28 @@ export default function EventHub() {
   // --- Submission Handler with Auto-Advance ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!answer.trim() || !currentPuzzle) return;
+    if (!answer.trim() || !currentPuzzle || !teamId) return; // Added teamId check
 
     setIsSubmitting(true);
     setFeedbackMessage(null);
 
     try {
       // 🔮 Call Supabase function to check answer
-      const { data, error: checkError } = await supabase.rpc('check_answer', {
+      const { data, error: checkError } = await supabase.rpc('validate_and_log_submission', {
         input_team_id: teamId,
+        input_question_id: currentPuzzle.id,
         input_answer: answer.trim(),
-      });
+      });     
 
       if (checkError) {
-        console.error('Check failed:', checkError);
-        setFeedbackMessage('👻 Server error. Please try again.');
-        return;
-      }
+      console.error('Validation failed:', checkError);
+      setFeedbackMessage('👻 Server error. Please try again.');
+      return;
+    }
 
-      const is_correct = data?.is_correct;
+      // RPC returns table row → data is array
+      const result = data[0];
+      const is_correct = result.is_correct;
 
       if (is_correct) {
         setFeedbackMessage('Correct! Advancing...');
@@ -226,8 +228,18 @@ export default function EventHub() {
           return;
         }
 
-        // 🔄 Load next puzzle
-        await loadPuzzle();
+        // 👇 Refetch progress AFTER advancing to ensure state is updated
+        const freshProgress = await fetchTeamProgress(teamId);
+        setProgress(freshProgress);
+
+        // Then load puzzle based on the fresh progress
+        const puzzle = await fetchCurrentPuzzle(
+          freshProgress.current_round,
+          freshProgress.current_question_index
+        );
+        setCurrentPuzzle(puzzle);
+        setAnswer('');
+        setFeedbackMessage(null);
       } else {
         setFeedbackMessage('😱 Not quite... Try again!');
       }
@@ -261,7 +273,6 @@ export default function EventHub() {
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
     <VideoBackground />
-    <BackToHome />
       {/* Spooky Effect */}
       {!isMuted && !isLowPerformance && (
         <SpookyFeedback
