@@ -1,101 +1,147 @@
 import { Link } from 'react-router-dom';
 import CountdownTimer from '../components/CountdownTimer';
 import EventFooter from '../components/EventFooter';
+import VideoBackground from '../components/VideoBackground';
+
+// Load Luma button script dynamically
+const loadLumaScript = () => {
+  if (document.getElementById('luma-checkout')) return;
+  const script = document.createElement('script');
+  script.id = 'luma-checkout';
+  script.src = 'https://embed.lu.ma/checkout-button.js';
+  script.async = true;
+  document.body.appendChild(script);
+};
+
+// Initialize Luma button on mount
+setTimeout(loadLumaScript, 500);
 
 export default function Home() {
-  const eventStartTime = new Date('2025-10-30T14:30:00+05:30'); // IST Time
+  const eventStartTime = new Date('2025-10-30T14:30:00+05:30'); // IST
 
   return (
-    <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem' }}>
-      <h1 className="spooky-title">BYTE-O-LANTERN</h1>
+    <div className="container" style={{ paddingTop: '0', paddingBottom: '3rem' }}>
+      <VideoBackground />
 
-      {/* Countdown Timer */}
-      <CountdownTimer targetDate={eventStartTime} />
-
-      <p style={{ textAlign: 'center', marginBottom: '1.5rem', fontSize: '1.1rem', color: '#ddd' }}>
-        Halloween Hack ‘n Solve by Amity Competitive Programming Club (ACPC)
-      </p>
-
-      {/* Luma Embed */}
-      <div style={{ 
-        width: '100%', 
-        maxWidth: '600px', 
-        margin: '0 auto 2.5rem',
-        borderRadius: '8px',
-        overflow: 'hidden',
-        border: '1px solid rgba(191, 203, 218, 0.5)'
+      {/* Spooky Gotham-Style Navbar */}
+      <nav style={{
+        backgroundColor: '#0a0a0f',
+        padding: '0.75rem 1rem',
+        borderBottom: '1px solid #333',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        fontFamily: 'var(--font-body)'
       }}>
-        <iframe
-          src="https://luma.com/embed/event/evt-vTXfBEGQ6R7bHqk/simple"
-          width="100%"
-          height="450"
-          frameBorder="0"
-          allow="fullscreen; payment"
-          aria-hidden="false"
-          tabIndex={0}
-          title="Byte-o-Lantern Registration"
-          style={{ 
-            border: 'none', 
-            display: 'block',
-            minHeight: '450px'
-          }}
-        />
-      </div>
+        <div className="spooky-title" style={{ fontSize: '1.8rem', margin: 0 }}>
+          BYTE-O-LANTERN
+        </div>
+        <div>
+          <Link 
+            to="/login" 
+            style={{ 
+              color: '#FF7F00', 
+              textDecoration: 'none',
+              padding: '0.5rem 1rem',
+              borderRadius: '4px',
+              transition: 'background 0.3s'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,127,0,0.1)'}
+            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+          >
+            🔑 Team Login
+          </Link>
+        </div>
+      </nav>
 
-      {/* Event Overview */}
-      <div style={{ 
-        backgroundColor: '#000000', 
-        padding: '1.5rem', 
-        borderRadius: '12px',
-        marginBottom: '2rem'
-      }}>
-        <h2 className="section-header">Event Overview</h2>
-        <p style={{ textAlign: 'center', fontSize: '1rem', lineHeight: 1.6 }}>
-          Byte-o-Lantern is a Halloween-inspired coding adventure featuring themed logic puzzles.
-          Teams will solve algorithmic challenges in a spooky, interactive UI — no full code submission required!
+      <div style={{ paddingTop: '2rem' }}>
+        {/* Countdown Timer */}
+        <CountdownTimer targetDate={eventStartTime} />
+
+        <p style={{ textAlign: 'center', marginBottom: '1.5rem', fontSize: '1.1rem', color: '#ddd' }}>
+          Halloween Hack ‘n Solve by Amity Competitive Programming Club (ACPC)
         </p>
+
+        {/* Action Section: Register or Login */}
+        <div style={{ 
+          backgroundColor: '#000000', 
+          padding: '1.5rem', 
+          borderRadius: '12px',
+          maxWidth: '600px',
+          margin: '0 auto 2rem',
+          textAlign: 'center'
+        }}>
+          <h2 className="section-header">Ready to Join?</h2>
+          
+          {/* Luma Button (Official) */}
+          <a
+            href="https://luma.com/event/evt-vTXfBEGQ6R7bHqk"
+            className="luma-checkout--button"
+            data-luma-action="checkout"
+            data-luma-event-id="evt-vTXfBEGQ6R7bHqk"
+            style={{ 
+              display: 'inline-block',
+              padding: '0.75rem 2rem',
+              fontSize: '1.1rem',
+              textDecoration: 'none',
+              borderRadius: '8px',
+              marginBottom: '1rem'
+            }}
+          >
+            Register Now
+          </a>
+
+          <p style={{ fontSize: '0.95rem', color: '#aaa' }}>
+            Already registered? <Link to="/login" style={{ color: '#FF7F00' }}>Go to Login</Link>
+          </p>
+        </div>
+
+        {/* Overview, Details, Rounds */}
+        <div style={{ 
+          backgroundColor: '#000000', 
+          padding: '1.5rem', 
+          borderRadius: '12px',
+          marginBottom: '2rem'
+        }}>
+          <h2 className="section-header">Event Overview</h2>
+          <p style={{ textAlign: 'center', fontSize: '1rem', lineHeight: 1.6 }}>
+            Byte-o-Lantern is a Halloween-inspired coding adventure featuring themed logic puzzles.
+            Teams will solve algorithmic challenges in a spooky, interactive UI — no full code submission required!
+          </p>
+        </div>
+
+        <div style={{ 
+          backgroundColor: '#1A0A0A', 
+          padding: '1.5rem', 
+          borderRadius: '12px', 
+          marginBottom: '2rem'
+        }}>
+          <h2 className="section-header">Key Details</h2>
+          <ul style={{ listStyle: 'none', padding: 0, fontSize: '1.05rem', lineHeight: 1.8 }}>
+            <li><strong>📅 Date:</strong> 30th October 2025</li>
+            <li><strong>👥 Team Size:</strong> Exactly 2 participants</li>
+            <li><strong>🎟️ Registration:</strong> Free of cost</li>
+          </ul>
+        </div>
+
+        <div style={{ 
+          backgroundColor: '#000000', 
+          padding: '1.5rem', 
+          borderRadius: '12px'
+        }}>
+          <h2 className="section-header">Rounds</h2>
+          <ul style={{ listStyle: 'none', padding: 0, fontSize: '1.05rem', lineHeight: 1.8 }}>
+            <li>• <strong>Spot the Curse:</strong> Find bugs in code snippets</li>
+            <li>• <strong>Spell Sequence:</strong> Compose spooky function calls</li>
+            <li>• <strong>Ghost Path:</strong> Solve visual algorithmic puzzles</li>
+          </ul>
+        </div>
       </div>
 
-      {/* Key Details */}
-      <div style={{ 
-        backgroundColor: '#1A0A0A', 
-        padding: '1.5rem', 
-        borderRadius: '12px', 
-        marginBottom: '2rem'
-      }}>
-        <h2 className="section-header">Key Details</h2>
-        <ul style={{ listStyle: 'none', padding: 0, fontSize: '1.05rem', lineHeight: 1.8 }}>
-          <li><strong>📅 Date:</strong> 30th October 2025</li>
-          <li><strong>👥 Team Size:</strong> Exactly 2 participants</li>
-          <li><strong>🎟️ Registration:</strong> Free of cost</li>
-        </ul>
-      </div>
-
-      {/* Rounds */}
-      <div style={{ 
-        backgroundColor: '#000000', 
-        padding: '1.5rem', 
-        borderRadius: '12px'
-      }}>
-        <h2 className="section-header">Rounds</h2>
-        <ul style={{ listStyle: 'none', padding: 0, fontSize: '1.05rem', lineHeight: 1.8 }}>
-          <li>• <strong>Spot the Curse:</strong> Find bugs in code snippets</li>
-          <li>• <strong>Spell Sequence:</strong> Compose spooky function calls</li>
-          <li>• <strong>Ghost Path:</strong> Solve visual algorithmic puzzles</li>
-        </ul>
-      </div>
-
-      {/* Fallback Link */}
-      <p style={{ textAlign: 'center', fontSize: '0.9rem', color: '#888', marginTop: '2rem' }}>
-        Having trouble?{' '}
-        <Link 
-          to="/register" 
-          style={{ color: '#FF7F00', textDecoration: 'underline' }}
-        >
-          Register directly on Luma
-        </Link>
-      </p>
-    <EventFooter />
+      <EventFooter />
     </div>
   );
 }
