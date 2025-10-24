@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
 import EventFooter from '../../components/EventFooter';
+import LogoutButton from '../../components/LogoutButton';
 
 type Team = {
   id: string;
@@ -84,6 +85,7 @@ export default function AdminTeams() {
 
   return (
     <div className="container">
+    <LogoutButton /> 
       <h1 className="spooky-title">Manage Teams</h1>
 
       {isAdding ? (

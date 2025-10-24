@@ -5,6 +5,7 @@ import supabase from '../services/supabaseClient';
 import EventFooter from '../components/EventFooter';
 import BackToHome from '../components/BackToHome';
 import VideoBackground from '../components/VideoBackground';
+import LogoutButton from '../components/LogoutButton';
 
 type FinalResult = {
   total_score: number;
@@ -70,6 +71,7 @@ export default function Results() {
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
     <VideoBackground />    
     <BackToHome />
+    <LogoutButton /> 
       <h1 className="spooky-title">Event Complete!</h1>
 
       <div

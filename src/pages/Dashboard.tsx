@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import BackToHome from '../components/BackToHome';
 import EventFooter from '../components/EventFooter';
 import VideoBackground from '../components/VideoBackground';
+import LogoutButton from '../components/LogoutButton';
 
 // Countdown Timer Component (reusable)
 const CountdownDisplay = ({ targetDate }: { targetDate: Date }) => {
@@ -125,6 +126,7 @@ export default function Dashboard() {
     <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem' }}>
       <VideoBackground />
       <BackToHome />
+      <LogoutButton /> 
 
       <h1 className="spooky-title">BYTE-O-LANTERN</h1>
 

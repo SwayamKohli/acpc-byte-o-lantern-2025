@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import EventFooter from '../../components/EventFooter';
+import LogoutButton from '../../components/LogoutButton';
 
 type Result = {
   team_id: string;
@@ -104,6 +105,7 @@ export default function AdminResults() {
 
   return (
     <div className="container">
+    <LogoutButton /> 
       <h1 className="spooky-title">Event Results</h1>
 
       <div style={{ marginBottom: '1.5rem', textAlign: 'center' }}>

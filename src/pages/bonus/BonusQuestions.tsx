@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
 import EventFooter from '../../components/EventFooter';
 import { usePerformanceMode } from '../../hooks/usePerformanceMode'; 
+import LogoutButton from '../../components/LogoutButton';
 
 type BonusQuestion = {
   id: number;
@@ -66,6 +67,7 @@ export default function BonusQuestions() {
 
   return (
     <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem', position: 'relative' }}>
+    <LogoutButton /> 
       <h1 className="spooky-title">Spooky Trivia!</h1>
 
       {/* Floating Ghosts Background — only if not in performance mode */}

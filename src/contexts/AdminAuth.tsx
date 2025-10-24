@@ -1,12 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { useAuth } from './AuthContext';
+import { useAuth } from './AuthContext'; 
 import { useNavigate } from 'react-router-dom';
-
-// Allowlist of admin emails (extend as needed)
-const ADMIN_EMAILS = [
-  'test123@gmail.com',
-  // Add more as needed
-];
 
 type AdminAuthContextType = {
   isAdmin: boolean;
@@ -16,35 +10,36 @@ type AdminAuthContextType = {
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefined);
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
-  const { teamId } = useAuth(); // We'll map teamId to admin email later
+  const { teamId, isLoading: authLoading } = useAuth(); 
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const checkAdmin = async () => {
-      // For now, simulate admin check via hardcoded teamId
-      // In production, you'd fetch team email from byteo_teams
-      const adminTeamIds = ['ADMIN-001']; // Reserved team IDs for admins
+    // Wait for AuthContext to finish loading
+    if (authLoading) return;
 
-      if (teamId && adminTeamIds.includes(teamId)) {
-        setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
-        navigate('/login');
-      }
-      setLoading(false);
-    };
+    const adminTeamIds = ['ADMIN-001'];
 
     if (!teamId) {
       navigate('/login');
-    } else {
-      checkAdmin();
+      return;
     }
-  }, [teamId, navigate]);
+
+    if (adminTeamIds.includes(teamId)) {
+      setIsAdmin(true);
+    } else {
+      navigate('/login');
+    }
+    setLoading(false);
+  }, [teamId, authLoading, navigate]);
+
+  if (authLoading || loading) {
+    return <div>Loading...</div>;
+  }
 
   return (
-    <AdminAuthContext.Provider value={{ isAdmin, loading }}>
+    <AdminAuthContext.Provider value={{ isAdmin, loading: false }}>
       {children}
     </AdminAuthContext.Provider>
   );
