@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchTeamProgress, fetchCurrentPuzzle, getSolvedCountInRound, fetchTeamSubmissions } from '../services/puzzleLoader';
+import { fetchTeamProgress, fetchCurrentPuzzle, fetchTeamSubmissions } from '../services/puzzleLoader';
 import supabase from '../services/supabaseClient';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
 import SpookyFeedback from '../components/SpookyFeedback';
@@ -21,6 +21,7 @@ export default function EventHub() {
   const [error, setError] = useState<string | null>(null);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [answer, setAnswer] = useState('');
+  const [submissionsLoaded, setSubmissionsLoaded] = useState(false);
 
   // --- Feedback + Submission State ---
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -79,6 +80,7 @@ export default function EventHub() {
         }
       });
       setQuestionStatus(submissionMap);
+      setSubmissionsLoaded(true);
 
       setAnswer('');
       setFeedbackMessage(null);
@@ -192,22 +194,6 @@ export default function EventHub() {
     return 0;
   };
 
-  // Check if question is solvable
-  const isQuestionLocked = (index: number) => {
-    // Can attempt any question in current round
-    return false;
-  };
-
-  // Load a specific question in the round
-  const selectQuestionInRound = async (index: number) => {
-    if (!progress || !teamId) return;
-    const puzzle = await fetchCurrentPuzzle(progress.current_round, index);
-    setCurrentPuzzle(puzzle);
-    setProgress({ ...progress, current_question_index: index });
-    setAnswer('');
-    setFeedbackMessage(null);
-  };
-
   // --- Dynamic Answer Input with Keyboard Shortcut ---
   const renderAnswerInput = (type: string) => {
     const commonProps = {
@@ -300,7 +286,7 @@ export default function EventHub() {
     // Prevent re-submission if already correct
     const existingStatus = questionStatus.get(currentPuzzle.id);
     if (existingStatus === true) {
-      setFeedbackMessage('✅ Already solved! Try another question.');
+      setFeedbackMessage('✅ Correct! You’ve already solved this.');
       return;
     }
 
@@ -326,48 +312,52 @@ export default function EventHub() {
       const is_correct = result.is_correct;
 
       if (is_correct) {
-        setFeedbackMessage('Correct! Advancing...');
+        setFeedbackMessage('✅ Correct! Well done!');
         if (!isLowPerformance) {
           setShowSpookyEffect(true);
         }
 
-        // Update question status to correct
         setQuestionStatus(prev => {
           const newMap = new Map(prev);
           newMap.set(currentPuzzle.id, true);
           return newMap;
         });
 
-        // Check if all questions in round are solved
-        const solvedCount = await getSolvedCountInRound(teamId, progress.current_round);
-        const totalInRound = getMaxQuestionsInRound(progress.current_round);
+        // 👇 Use single RPC to advance and get new state
+        const { data, error: advanceError } = await supabase.rpc('advance_to_next_question', {
+          input_team_id: teamId,
+        });
 
-        if (solvedCount >= totalInRound) {
-          // All questions in round solved → advance
-          const { error: advanceError } = await supabase.rpc('advance_team_progress', {
-            input_team_id: teamId,
-          });
-          if (advanceError) {
-            console.error('Advance failed:', advanceError);
-            setFeedbackMessage('Correct! But failed to advance. Please refresh.');
-            return;
-          }
+        if (advanceError) {
+          console.error('Advance failed:', advanceError);
+          setFeedbackMessage('Correct! But failed to advance. Please refresh.');
+          return;
         }
 
-        // 👇 Refetch progress AFTER advancing to ensure state is updated
-        const freshProgress = await fetchTeamProgress(teamId);
-        setProgress(freshProgress);
+        const [newState] = data;
+        if (newState.event_completed) {
+          navigate('/results');
+          return;
+        }
 
-        // Then load puzzle based on the fresh progress
+        // Update local progress
+        setProgress({
+          current_round: newState.current_round,
+          current_question_index: newState.current_question_index,
+          event_started_at: progress.event_started_at,
+          event_completed_at: null,
+        });
+
+        // Load new puzzle
         const puzzle = await fetchCurrentPuzzle(
-          freshProgress.current_round,
-          freshProgress.current_question_index
+          newState.current_round,
+          newState.current_question_index
         );
         setCurrentPuzzle(puzzle);
         setAnswer('');
         setFeedbackMessage(null);
       } else {
-        setFeedbackMessage('😱 Not quite... Try again!');
+        setFeedbackMessage('❌ Not quite! Revisit the logic and try again.');
 
         // Update question status to incorrect if not already correct
           if (!existingStatus) {
@@ -387,7 +377,7 @@ export default function EventHub() {
   };
 
   // --- Loading / Error States ---
-  if (loading) {
+  if (loading || !submissionsLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-spooky-bg">
         <p>Loading your challenge...</p>
@@ -504,66 +494,6 @@ export default function EventHub() {
             {roundName} • {currentPuzzle.marks} pts • -{currentPuzzle.penalty} per wrong
           </h2>
 
-          {/* Round Navigation */}
-          {progress && currentPuzzle && (
-            <div style={{ 
-              backgroundColor: '#000', 
-              padding: '1rem', 
-              borderRadius: '8px',
-              marginBottom: '1.5rem'
-            }}>
-              {/* Round Selector */}
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                {[...Array(getMaxQuestionsInRound(progress.current_round))].map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => selectQuestionInRound(i)}
-                    disabled={isQuestionLocked(i)}
-                    style={{
-                      padding: '0.4rem 0.75rem',
-                      borderRadius: '6px',
-                      backgroundColor: progress.current_question_index === i ? '#FF7F00' : '#333',
-                      color: progress.current_question_index === i ? '#000' : '#fff',
-                      border: '1px solid #555',
-                      cursor: isQuestionLocked(i) ? 'not-allowed' : 'pointer',
-                      opacity: isQuestionLocked(i) ? 0.5 : 1
-                    }}
-                  >
-                    Q{i + 1}
-                  </button>
-                ))}
-              </div>
-              
-              {/* Question Status Indicators */}
-              <div style={{ 
-                display: 'flex', 
-                gap: '0.5rem', 
-                flexWrap: 'wrap', 
-                justifyContent: 'center',
-                marginTop: '0.75rem'
-              }}>
-                {[...Array(getMaxQuestionsInRound(progress.current_round))].map((_, i) => {
-                  const qId = getQuestionIdByRoundIndex(progress.current_round, i);
-                  const status = questionStatus.get(qId);
-                  let color = '#555'; // not visited
-                  if (status === true) color = '#0f0'; // green = correct
-                  else if (status === false) color = '#f00'; // red = incorrect
-                  else if (progress.current_question_index === i) color = '#ff0'; // yellow = current
-
-                  return (
-                    <div key={i} style={{
-                      width: '20px',
-                      height: '20px',
-                      borderRadius: '50%',
-                      backgroundColor: color,
-                      border: '1px solid #333'
-                    }} />
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           <div
             style={{
               backgroundColor: '#000',
@@ -624,6 +554,38 @@ export default function EventHub() {
               </button>
             </div>
           </form>
+        )}
+
+        {/* Status Dots (below puzzle) */}
+        {progress && currentPuzzle && (
+          <div style={{ 
+            display: 'flex', 
+            gap: '0.5rem', 
+            justifyContent: 'center',
+            marginTop: '1rem',
+            width: '100%',
+            maxWidth: '800px'
+          }}>
+            {[...Array(getMaxQuestionsInRound(progress.current_round))].map((_, i) => {
+              const qId = getQuestionIdByRoundIndex(progress.current_round, i);
+              const status = questionStatus.get(qId);
+              let color = '#555'; // not visited
+              if (status === true) color = '#0f0'; // green = correct
+              else if (status === false) color = '#f00'; // red = incorrect
+              else if (i < progress.current_question_index) color = '#555'; // past = gray
+              else if (i === progress.current_question_index) color = '#ff0'; // current = yellow
+
+              return (
+                <div key={i} style={{
+                  width: '16px',
+                  height: '16px',
+                  borderRadius: '50%',
+                  backgroundColor: color,
+                  border: '1px solid #333'
+                }} />
+              );
+            })}
+          </div>
         )}
       </main>
 
