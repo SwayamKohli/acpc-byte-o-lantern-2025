@@ -75,6 +75,24 @@ export default function EventHub() {
     loadPuzzle();
   }, [loadPuzzle]);
 
+  // --- Enforce Lock: Check completion on mount
+  useEffect(() => {
+    const checkCompletion = async () => {
+      if (!teamId) return;
+      const { data } = await supabase
+        .from('byteo_event_state')
+        .select('event_completed_at')
+        .eq('team_id', teamId)
+        .single();
+
+      if (data?.event_completed_at) {
+        navigate('/results');
+      }
+    };
+
+    checkCompletion();
+  }, [teamId, navigate]);
+
   // --- Timer ---
   useEffect(() => {
     if (!progress?.event_started_at) return;
@@ -217,6 +235,12 @@ export default function EventHub() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!answer.trim() || !currentPuzzle || !teamId) return; // Added teamId check
+
+    // Disable submit if event already completed
+    if (progress?.event_completed_at) {
+      setFeedbackMessage('Event already completed.');
+      return;
+    }
 
     setIsSubmitting(true);
     setFeedbackMessage(null);
