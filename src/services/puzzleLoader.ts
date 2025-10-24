@@ -7,6 +7,7 @@ export type Puzzle = {
   media_url: string | null;
   answer_type: string;
   marks: number;
+  penalty: number; // Add penalty field
 };
 
 export type TeamProgress = {
@@ -53,12 +54,46 @@ export async function fetchTeamProgress(teamId: string): Promise<TeamProgress> {
 export async function fetchCurrentPuzzle(round: number, order_index: number): Promise<Puzzle> {
   const { data, error } = await supabase
     .from('byteo_questions')
-    .select('id, round, question_text, media_url, answer_type, marks')
+    .select('id, round, question_text, media_url, answer_type, marks, penalty') // Include penalty
     .eq('round', round)
     .eq('order_index', order_index)
     .eq('is_active', true)
     .single();
 
   if (error) throw error;
+  return data;
+}
+
+/**
+ * Get the number of questions solved in a round for a team.
+ */
+export async function getSolvedCountInRound(teamId: string, round: number): Promise<number> {
+  const { data, error } = await supabase.rpc('get_solved_count_in_round', {
+    input_team_id: teamId,
+    input_round: round,
+  });
+
+  if (error) {
+    console.error('Failed to get solved count:', error);
+    return 0;
+  }
+
+  return data ?? 0;
+}
+
+/**
+ * Get all submissions for a team to track question status.
+ */
+export async function fetchTeamSubmissions(teamId: string) {
+  const { data, error } = await supabase
+    .from('byteo_submissions')
+    .select('question_id, is_correct')
+    .eq('team_id', teamId);
+
+  if (error) {
+    console.error('Failed to fetch submissions:', error);
+    return [];
+  }
+
   return data;
 }

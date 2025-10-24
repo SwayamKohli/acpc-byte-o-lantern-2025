@@ -14,7 +14,7 @@ export default function SpookyFeedback({ isVisible, onHidden }: SpookyFeedbackPr
       setShow(true);
       
       // Play random spooky sound
-      const sounds = ['ghost_moan', 'door_creak', 'witch_laugh'];
+      const sounds = ['ghost_moan', 'witch_laugh']; // removed 'door_creak' sound
       const sound = sounds[Math.floor(Math.random() * sounds.length)];
       const audio = new Audio(`/audio/${sound}.ogg`);
       audio.volume = 0.4;

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchTeamProgress, fetchCurrentPuzzle } from '../services/puzzleLoader';
+import { fetchTeamProgress, fetchCurrentPuzzle, fetchTeamSubmissions } from '../services/puzzleLoader';
 import supabase from '../services/supabaseClient';
 import type { Puzzle, TeamProgress } from '../services/puzzleLoader';
 import SpookyFeedback from '../components/SpookyFeedback';
@@ -21,6 +21,7 @@ export default function EventHub() {
   const [error, setError] = useState<string | null>(null);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [answer, setAnswer] = useState('');
+  const [submissionsLoaded, setSubmissionsLoaded] = useState(false);
 
   // --- Feedback + Submission State ---
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -37,6 +38,14 @@ export default function EventHub() {
     const newMuted = !isMuted;
     setIsMuted(newMuted);
     localStorage.setItem('byteo_muted', String(newMuted));
+  };
+
+  // --- Question status tracking ---
+  const [questionStatus, setQuestionStatus] = useState<Map<number, boolean>>(new Map());
+
+  // Helper to unescape newlines
+  const unescapeNewlines = (str: string) => {
+    return str.replace(/\\n/g, '\n');
   };
 
   // --- Load puzzle (reusable) ---
@@ -60,6 +69,19 @@ export default function EventHub() {
         prog.current_question_index
       );
       setCurrentPuzzle(puzzle);
+
+      // Fetch submission history to update question status
+      const submissions = await fetchTeamSubmissions(teamId);
+      const submissionMap = new Map<number, boolean>();
+      submissions.forEach(sub => {
+        // Keep first correct attempt (ignore retries)
+        if (!submissionMap.has(sub.question_id)) {
+          submissionMap.set(sub.question_id, sub.is_correct);
+        }
+      });
+      setQuestionStatus(submissionMap);
+      setSubmissionsLoaded(true);
+
       setAnswer('');
       setFeedbackMessage(null);
     } catch (err) {
@@ -153,6 +175,25 @@ export default function EventHub() {
     }
   };
 
+  // Get max questions per round
+  const getMaxQuestionsInRound = (round: number) => {
+    switch (round) {
+      case 1: return 5; // Spot the Curse
+      case 2: return 3; // Spell Sequence
+      case 3: return 3; // Ghost Path
+      default: return 0;
+    }
+  };
+
+  // Helper to get question ID by round and index
+  const getQuestionIdByRoundIndex = (round: number, index: number) => {
+    // Assuming questions are ordered sequentially: R1 Q1-5 (ids 1-5), R2 Q1-3 (ids 6-8), R3 Q1-3 (ids 9-11)
+    if (round === 1) return index + 1;
+    if (round === 2) return 5 + index + 1;
+    if (round === 3) return 8 + index + 1;
+    return 0;
+  };
+
   // --- Dynamic Answer Input with Keyboard Shortcut ---
   const renderAnswerInput = (type: string) => {
     const commonProps = {
@@ -177,7 +218,7 @@ export default function EventHub() {
             <label style={{ display: 'block', marginBottom: '0.5rem', color: '#FF7F00' }}>
               Describe the bug or issue:
             </label>
-            <input {...commonProps} placeholder="e.g., Line 7: should be left = mid + 1" />
+            <input {...commonProps} placeholder="Describe the bug location and expected fix" />
             <p style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.25rem' }}>
               💡 Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit
             </p>
@@ -209,7 +250,7 @@ export default function EventHub() {
                 ? 'Enter path as directions (e.g., RRDLL):'
                 : 'Enter final array (e.g., [1,3,4]):'}
             </label>
-            <input {...commonProps} placeholder={type === 'path' ? 'RRDLLU' : '[1,3,4]'} />
+            <input {...commonProps} placeholder={type === 'path' ? "e.g., RRDLLU" : "e.g., [1,3,4]"} />
             <p style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.25rem' }}>
               💡 Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit
             </p>
@@ -234,11 +275,18 @@ export default function EventHub() {
   // --- Submission Handler with Auto-Advance ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!answer.trim() || !currentPuzzle || !teamId) return; // Added teamId check
+    if (!answer.trim() || !currentPuzzle || !teamId || !progress) return; // Added progress check
 
     // Disable submit if event already completed
-    if (progress?.event_completed_at) {
+    if (progress.event_completed_at) {
       setFeedbackMessage('Event already completed.');
+      return;
+    }
+
+    // Prevent re-submission if already correct
+    const existingStatus = questionStatus.get(currentPuzzle.id);
+    if (existingStatus === true) {
+      setFeedbackMessage('✅ Correct! You’ve already solved this.');
       return;
     }
 
@@ -264,13 +312,19 @@ export default function EventHub() {
       const is_correct = result.is_correct;
 
       if (is_correct) {
-        setFeedbackMessage('Correct! Advancing...');
+        setFeedbackMessage('✅ Correct! Well done!');
         if (!isLowPerformance) {
           setShowSpookyEffect(true);
         }
 
-        // Advance team progress
-        const { error: advanceError } = await supabase.rpc('advance_team_progress', {
+        setQuestionStatus(prev => {
+          const newMap = new Map(prev);
+          newMap.set(currentPuzzle.id, true);
+          return newMap;
+        });
+
+        // 👇 Use single RPC to advance and get new state
+        const { data, error: advanceError } = await supabase.rpc('advance_to_next_question', {
           input_team_id: teamId,
         });
 
@@ -280,20 +334,39 @@ export default function EventHub() {
           return;
         }
 
-        // 👇 Refetch progress AFTER advancing to ensure state is updated
-        const freshProgress = await fetchTeamProgress(teamId);
-        setProgress(freshProgress);
+        const [newState] = data;
+        if (newState.event_completed) {
+          navigate('/results');
+          return;
+        }
 
-        // Then load puzzle based on the fresh progress
+        // Update local progress
+        setProgress({
+          current_round: newState.current_round,
+          current_question_index: newState.current_question_index,
+          event_started_at: progress.event_started_at,
+          event_completed_at: null,
+        });
+
+        // Load new puzzle
         const puzzle = await fetchCurrentPuzzle(
-          freshProgress.current_round,
-          freshProgress.current_question_index
+          newState.current_round,
+          newState.current_question_index
         );
         setCurrentPuzzle(puzzle);
         setAnswer('');
         setFeedbackMessage(null);
       } else {
-        setFeedbackMessage('😱 Not quite... Try again!');
+        setFeedbackMessage('❌ Not quite! Revisit the logic and try again.');
+
+        // Update question status to incorrect if not already correct
+          if (!existingStatus) {
+          setQuestionStatus(prev => {
+            const newMap = new Map(prev);
+            newMap.set(currentPuzzle.id, false);
+            return newMap;
+          });
+        }
       }
     } catch (err) {
       console.error('Submit failed:', err);
@@ -304,7 +377,7 @@ export default function EventHub() {
   };
 
   // --- Loading / Error States ---
-  if (loading) {
+  if (loading || !submissionsLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-spooky-bg">
         <p>Loading your challenge...</p>
@@ -418,7 +491,7 @@ export default function EventHub() {
           }}
         >
           <h2 className="section-header" style={{ marginBottom: '1.25rem' }}>
-            {roundName}
+            {roundName} • {currentPuzzle.marks} pts • -{currentPuzzle.penalty} per wrong
           </h2>
 
           <div
@@ -428,7 +501,7 @@ export default function EventHub() {
               borderRadius: '8px',
               fontFamily: 'monospace',
               fontSize: '1rem',
-              whiteSpace: 'pre',
+              whiteSpace: 'pre-wrap',
               overflowX: 'auto',
               color: '#FF7F00',
             }}
@@ -446,7 +519,16 @@ export default function EventHub() {
                 />
               </div>
             ) : (
-              currentPuzzle.question_text
+              <pre style={{
+                margin: 0,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                fontFamily: 'inherit',
+                fontSize: 'inherit',
+                color: 'inherit'
+              }}>
+                {unescapeNewlines(currentPuzzle.question_text)}
+              </pre>
             )}
           </div>
         </div>
@@ -459,7 +541,7 @@ export default function EventHub() {
             <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'center' }}>
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || questionStatus.get(currentPuzzle.id) === true}
                 className="btn"
                 style={{
                   width: '100%',
@@ -468,10 +550,42 @@ export default function EventHub() {
                   minHeight: '54px',
                 }}
               >
-                {isSubmitting ? 'Checking...' : 'Submit Answer'}
+                {questionStatus.get(currentPuzzle.id) === true ? '✅ Solved' : isSubmitting ? 'Checking...' : 'Submit Answer'}
               </button>
             </div>
           </form>
+        )}
+
+        {/* Status Dots (below puzzle) */}
+        {progress && currentPuzzle && (
+          <div style={{ 
+            display: 'flex', 
+            gap: '0.5rem', 
+            justifyContent: 'center',
+            marginTop: '1rem',
+            width: '100%',
+            maxWidth: '800px'
+          }}>
+            {[...Array(getMaxQuestionsInRound(progress.current_round))].map((_, i) => {
+              const qId = getQuestionIdByRoundIndex(progress.current_round, i);
+              const status = questionStatus.get(qId);
+              let color = '#555'; // not visited
+              if (status === true) color = '#0f0'; // green = correct
+              else if (status === false) color = '#f00'; // red = incorrect
+              else if (i < progress.current_question_index) color = '#555'; // past = gray
+              else if (i === progress.current_question_index) color = '#ff0'; // current = yellow
+
+              return (
+                <div key={i} style={{
+                  width: '16px',
+                  height: '16px',
+                  borderRadius: '50%',
+                  backgroundColor: color,
+                  border: '1px solid #333'
+                }} />
+              );
+            })}
+          </div>
         )}
       </main>
 
