@@ -1,14 +1,17 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import CountdownTimer from '../components/CountdownTimer';
 import EventFooter from '../components/EventFooter';
 import VideoBackground from '../components/VideoBackground';
+import supabase from '../services/supabaseClient';
 
 // Load Luma button script dynamically
 const loadLumaScript = () => {
   if (document.getElementById('luma-checkout')) return;
   const script = document.createElement('script');
   script.id = 'luma-checkout';
-  script.src = 'https://embed.lu.ma/checkout-button.js';
+  script.src = 'https://embed.lu.ma/checkout-button.js  ';
   script.async = true;
   document.body.appendChild(script);
 };
@@ -17,8 +20,48 @@ const loadLumaScript = () => {
 setTimeout(loadLumaScript, 500);
 
 export default function Home() {
+  const { teamId, isLoading } = useAuth();
+  const navigate = useNavigate();
   const eventStartTime = new Date('2025-10-30T14:30:00+05:30'); // IST
 
+  // Auto-redirect logged-in users
+  useEffect(() => {
+    if (!isLoading && teamId) {
+      // Check if event already completed
+      const checkCompletion = async () => {
+        const { data, error } = await supabase
+          .from('byteo_event_state')
+          .select('event_completed_at')
+          .eq('team_id', teamId)
+          .single();
+
+        if (error) {
+          console.error('Error checking event completion:', error);
+          navigate('/dashboard');
+          return;
+        }
+
+        if (data?.event_completed_at) {
+          navigate('/results');
+        } else {
+          navigate('/dashboard');
+        }
+      };
+
+      checkCompletion();
+    }
+  }, [teamId, isLoading, navigate]);
+
+  // Show loader while checking auth
+  if (isLoading) {
+    return (
+      <div className="container" style={{ textAlign: 'center', paddingTop: '3rem' }}>
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  // If not logged in, show normal Home page
   return (
     <div className="container" style={{ paddingTop: '0', paddingBottom: '3rem' }}>
       <VideoBackground />
@@ -78,7 +121,7 @@ export default function Home() {
           
           {/* Luma Button (Official) */}
           <a
-            href="https://luma.com/event/evt-vTXfBEGQ6R7bHqk"
+            href="https://luma.com/event/evt-vTXfBEGQ6R7bHqk  "
             className="luma-checkout--button"
             data-luma-action="checkout"
             data-luma-event-id="evt-vTXfBEGQ6R7bHqk"

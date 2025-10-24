@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import supabase from '../services/supabaseClient';
 import BackToHome from '../components/BackToHome';
 import EventFooter from '../components/EventFooter';
+import LogoutButton from '../components/LogoutButton';
 
 export default function BonusFun() {
   const { teamId } = useAuth();
@@ -54,6 +55,7 @@ export default function BonusFun() {
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
     <BackToHome />
+    <LogoutButton /> 
       <h1 className="spooky-title">Bonus Fun!</h1>
       
       <div style={{ 

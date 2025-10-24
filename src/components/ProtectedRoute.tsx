@@ -1,6 +1,5 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import React from 'react';
 
 export default function ProtectedRoute({
   children,
@@ -9,10 +8,16 @@ export default function ProtectedRoute({
 }) {
   const { teamId, isLoading } = useAuth();
 
+  // Show loader while restoring session
   if (isLoading) {
-    return <div className="container" style={{ textAlign: 'center', marginTop: '2rem' }}>Loading...</div>;
+    return (
+      <div className="container" style={{ textAlign: 'center', marginTop: '3rem' }}>
+        <p>Restoring your session...</p>
+      </div>
+    );
   }
 
+  // Only redirect if truly unauthenticated
   if (!teamId) {
     return <Navigate to="/login" replace />;
   }

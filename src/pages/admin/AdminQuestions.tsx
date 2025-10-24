@@ -1,7 +1,7 @@
-// src/pages/admin/AdminQuestions.tsx
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
 import EventFooter from '../../components/EventFooter';
+import LogoutButton from '../../components/LogoutButton';
 
 type Question = {
   id: number;
@@ -68,7 +68,10 @@ export default function AdminQuestions() {
 
   const renderForm = (q: Question, onSave: (q: Question) => void, onCancel: () => void) => (
     <div style={{ backgroundColor: '#000', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem' }}>
-      <h3 className="section-header">{q.id ? `Edit Q${q.id}` : 'Add New Question'}</h3>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <h3 className="section-header">{q.id ? `Edit Q${q.id}` : 'Add New Question'}</h3>
+        <LogoutButton />
+      </div>
       <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', marginBottom: '1rem' }}>
         <input
           type="number"
@@ -158,7 +161,10 @@ export default function AdminQuestions() {
 
   return (
     <div className="container">
-      <h1 className="spooky-title">Manage Questions</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <h1 className="spooky-title">Manage Questions</h1>
+        <LogoutButton />
+      </div>
 
       {isAdding && renderForm(
         { id: 0, round: 1, question_text: '', correct_answer: '', answer_type: 'text', marks: 10, penalty: 2, order_index: 0, is_active: true, media_url: null },
