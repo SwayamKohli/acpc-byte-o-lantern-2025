@@ -78,19 +78,47 @@ export default function EventHub() {
   // --- Timer ---
   useEffect(() => {
     if (!progress?.event_started_at) return;
-    const start = new Date(progress.event_started_at);
+
+    // Use server time as source of truth
+    const serverStartTime = new Date(progress.event_started_at);
+    const now = new Date();
+    const initialElapsed = Math.floor((now.getTime() - serverStartTime.getTime()) / 1000);
+    setTimeElapsed(initialElapsed);
 
     const interval = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - start.getTime()) / 1000);
+      const elapsed = Math.floor((Date.now() - serverStartTime.getTime()) / 1000);
       setTimeElapsed(elapsed);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [progress]);
+  }, [progress?.event_started_at]);
+
+  // Auto-redirect on timeout with duplicate prevention
+  useEffect(() => {
+    if (timeElapsed >= 3600 && progress && !progress.event_completed_at && teamId) {
+      // Prevent multiple calls
+      if ((window as any).hasForcedCompletion) return;
+      (window as any).hasForcedCompletion = true;
+
+      // Use async/await to handle the promise properly
+      const forceComplete = async () => {
+        try {
+          await supabase.rpc('force_complete_event', { input_team_id: teamId });
+          navigate('/results');
+        } catch (err) {
+          console.error('Force complete failed:', err);
+          navigate('/results'); // Redirect anyway
+        }
+      };
+
+      forceComplete();
+    }
+  }, [timeElapsed, progress, teamId, navigate]);
 
   const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
+    const displayTime = Math.min(seconds, 3600); // Cap at 60 mins
+    const mins = Math.floor(displayTime / 60);
+    const secs = displayTime % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
@@ -194,7 +222,7 @@ export default function EventHub() {
     setFeedbackMessage(null);
 
     try {
-      // 🔮 Call Supabase function to check answer
+      // Call Supabase function to check answer
       const { data, error: checkError } = await supabase.rpc('validate_and_log_submission', {
         input_team_id: teamId,
         input_question_id: currentPuzzle.id,
@@ -217,7 +245,7 @@ export default function EventHub() {
           setShowSpookyEffect(true);
         }
 
-        // 🧩 Advance team progress
+        // Advance team progress
         const { error: advanceError } = await supabase.rpc('advance_team_progress', {
           input_team_id: teamId,
         });
