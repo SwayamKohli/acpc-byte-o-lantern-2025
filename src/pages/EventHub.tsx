@@ -27,6 +27,7 @@ export default function EventHub() {
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSpookyEffect, setShowSpookyEffect] = useState(false);
+  const [isCorrectFeedback, setIsCorrectFeedback] = useState(true); // New state to track feedback type
 
   // --- Mute state ---
   const [isMuted, setIsMuted] = useState(() => {
@@ -313,6 +314,7 @@ export default function EventHub() {
 
       if (is_correct) {
         setFeedbackMessage('✅ Correct! Well done!');
+        setIsCorrectFeedback(true); // Set feedback type to correct
         if (!isLowPerformance) {
           setShowSpookyEffect(true);
         }
@@ -358,6 +360,10 @@ export default function EventHub() {
         setFeedbackMessage(null);
       } else {
         setFeedbackMessage('❌ Not quite! Revisit the logic and try again.');
+        setIsCorrectFeedback(false); // Set feedback type to incorrect
+        if (!isLowPerformance) {
+          setShowSpookyEffect(true); // Show effect for incorrect too
+        }
 
         // Update question status to incorrect if not already correct
           if (!existingStatus) {
@@ -398,11 +404,12 @@ export default function EventHub() {
   return (
     <div className="min-h-screen flex flex-col bg-spooky-bg">
     <VideoBackground />
-      {/* Spooky Effect */}
+      {/* Spooky Effect - now with correct/incorrect feedback */}
       {!isMuted && !isLowPerformance && (
         <SpookyFeedback
           isVisible={showSpookyEffect}
           onHidden={() => setShowSpookyEffect(false)}
+          isCorrect={isCorrectFeedback} // Pass the feedback type
         />
       )}
 

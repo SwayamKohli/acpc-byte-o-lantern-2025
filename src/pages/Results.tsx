@@ -70,7 +70,6 @@ export default function Results() {
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '3rem' }}>
     <VideoBackground />    
-    <BackToHome />
     <LogoutButton /> 
       <h1 className="spooky-title">Event Complete!</h1>
 
