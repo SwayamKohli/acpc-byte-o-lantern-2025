@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import supabase from '../../services/supabaseClient';
 import EventFooter from '../../components/EventFooter';
-import { usePerformanceMode } from '../../hooks/usePerformanceMode'; 
+import VideoBackground from '../../components/VideoBackground';
+import { usePerformanceMode } from '../../hooks/usePerformanceMode';
 import LogoutButton from '../../components/LogoutButton';
 
 type BonusQuestion = {
@@ -10,11 +11,12 @@ type BonusQuestion = {
 };
 
 export default function BonusQuestions() {
-  const { isLowPerformance } = usePerformanceMode(); 
+  const { isLowPerformance } = usePerformanceMode();
 
   const [questions, setQuestions] = useState<BonusQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     const loadQuestions = async () => {
@@ -30,7 +32,7 @@ export default function BonusQuestions() {
     loadQuestions();
   }, []);
 
-  // Confetti / sparkle effect on typing — only if not in performance mode
+  // Confetti / sparkle effect on typing
   const handleAnswerChange = (id: number, value: string) => {
     setAnswers(prev => ({ ...prev, [id]: value }));
 
@@ -57,20 +59,55 @@ export default function BonusQuestions() {
     }
   };
 
+  const handleSubmit = () => {
+    setSubmitted(true);
+    
+    // Create celebration effect
+    if (!isLowPerformance) {
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const emojis = ['🎉', '🎊', '✨', '🎃', '👻', '🍬', '🍭'];
+          const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+          const confetti = document.createElement('div');
+          confetti.innerText = emoji;
+          confetti.style.position = 'fixed';
+          confetti.style.fontSize = `${Math.random() * 20 + 20}px`;
+          confetti.style.pointerEvents = 'none';
+          confetti.style.zIndex = '1001';
+          confetti.style.left = `${Math.random() * 100}%`;
+          confetti.style.top = '-50px';
+          confetti.style.animation = 'fall 3s linear';
+          document.body.appendChild(confetti);
+
+          setTimeout(() => confetti.remove(), 3000);
+        }, i * 100);
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="container" style={{ textAlign: 'center', paddingTop: '3rem' }}>
-        Loading spooky trivia...
+        <div className="loading-spinner"></div>
+        <p style={{ marginTop: '1rem', color: '#FF7F00' }}>Loading spooky trivia...</p>
       </div>
     );
   }
 
   return (
     <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem', position: 'relative' }}>
-    <LogoutButton /> 
-      <h1 className="spooky-title">Spooky Trivia!</h1>
+      <VideoBackground />
+      
+      {/* Logout Button */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem' }}>
+        <LogoutButton />
+      </div>
 
-      {/* Floating Ghosts Background — only if not in performance mode */}
+      <h1 className="spooky-title" style={{ marginBottom: '2rem' }}>
+        🎃 Spooky Trivia! 🎃
+      </h1>
+
+      {/* Floating Ghosts Background */}
       {!isLowPerformance && (
         <div style={{
           position: 'fixed',
@@ -87,11 +124,12 @@ export default function BonusQuestions() {
               key={i}
               style={{
                 position: 'absolute',
-                fontSize: '2rem',
-                opacity: 0.1,
+                fontSize: '2.5rem',
+                opacity: 0.15,
                 left: `${10 + i * 20}%`,
                 top: '-50px',
-                animation: `floatGhost${i} ${15 + i * 5}s infinite ease-in-out`
+                animation: `floatGhost${i} ${15 + i * 5}s infinite ease-in-out`,
+                filter: 'drop-shadow(0 0 10px rgba(255, 127, 0, 0.3))'
               }}
             >
               👻
@@ -101,44 +139,163 @@ export default function BonusQuestions() {
       )}
 
       {/* Questions Box */}
-      <div style={{
-        backgroundColor: '#000000',
-        padding: '1.5rem',
-        borderRadius: '12px',
-        maxWidth: '700px',
-        margin: '0 auto'
+      <div className="fade-in-up" style={{
+        background: 'linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(26, 10, 10, 0.95) 100%)',
+        padding: '2.5rem',
+        borderRadius: '16px',
+        maxWidth: '800px',
+        margin: '0 auto',
+        border: '2px solid rgba(255, 127, 0, 0.4)',
+        boxShadow: '0 12px 40px rgba(255, 127, 0, 0.3), inset 0 0 30px rgba(255, 127, 0, 0.05)'
       }}>
-        <p style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#FF7F00' }}>
-          🕯️ Just for fun! No scoring, no pressure.
-        </p>
+        {/* Info Banner */}
+        <div style={{
+          textAlign: 'center',
+          marginBottom: '2rem',
+          padding: '1.25rem',
+          background: 'rgba(255, 127, 0, 0.1)',
+          borderRadius: '10px',
+          border: '2px solid rgba(255, 127, 0, 0.3)'
+        }}>
+          <p style={{ 
+            color: '#FF7F00',
+            fontSize: '1.15rem',
+            margin: 0,
+            fontWeight: 'bold',
+            textShadow: '0 0 10px rgba(255, 127, 0, 0.5)'
+          }}>
+            🕯️ Just for fun! No scoring, no pressure.
+          </p>
+        </div>
 
-        {questions.map((q) => (
-          <div key={q.id} style={{ marginBottom: '1.5rem' }}>
-            <h3 style={{ marginBottom: '0.5rem', color: '#FFD700' }}>
-              {q.id}. {q.question_text}
+        {/* Questions */}
+        {questions.map((q, index) => (
+          <div 
+            key={q.id}
+            style={{ 
+              marginBottom: '2rem',
+              padding: '1.5rem',
+              background: 'linear-gradient(135deg, rgba(26, 10, 10, 0.5) 0%, rgba(0, 0, 0, 0.5) 100%)',
+              borderRadius: '12px',
+              border: '1px solid rgba(255, 127, 0, 0.3)',
+              transition: 'all 0.3s ease',
+              animation: `fadeInUp 0.5s ease-out ${index * 0.1}s forwards`,
+              opacity: 0
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(255, 127, 0, 0.6)';
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 4px 16px rgba(255, 127, 0, 0.3)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(255, 127, 0, 0.3)';
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = 'none';
+            }}
+          >
+            <h3 style={{ 
+              marginBottom: '1rem',
+              color: '#FFD700',
+              fontSize: '1.2rem',
+              textShadow: '0 0 10px rgba(255, 215, 0, 0.5)'
+            }}>
+              <span style={{ 
+                display: 'inline-block',
+                width: '30px',
+                height: '30px',
+                background: 'rgba(255, 215, 0, 0.2)',
+                borderRadius: '50%',
+                textAlign: 'center',
+                lineHeight: '30px',
+                marginRight: '0.75rem',
+                border: '2px solid rgba(255, 215, 0, 0.4)'
+              }}>
+                {q.id}
+              </span>
+              {q.question_text}
             </h3>
             <input
               type="text"
               placeholder="Your guess..."
               value={answers[q.id] || ''}
               onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-              className="w-full p-2 rounded bg-gray-900 border border-gray-700 text-white"
-              style={{ fontSize: '16px' }}
+              disabled={submitted}
+              style={{ 
+                width: '100%',
+                padding: '0.85rem 1rem',
+                fontSize: '16px',
+                minHeight: '50px',
+                borderRadius: '8px',
+                background: submitted ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 0, 0, 0.5)',
+                border: '2px solid rgba(255, 127, 0, 0.3)',
+                color: '#fff',
+                transition: 'all 0.3s ease',
+                outline: 'none',
+                fontFamily: 'inherit',
+                cursor: submitted ? 'not-allowed' : 'text'
+              }}
+              onFocus={(e) => {
+                if (!submitted) {
+                  e.currentTarget.style.borderColor = 'rgba(255, 127, 0, 0.6)';
+                  e.currentTarget.style.boxShadow = '0 0 15px rgba(255, 127, 0, 0.4)';
+                  e.currentTarget.style.background = 'rgba(0, 0, 0, 0.7)';
+                }
+              }}
+              onBlur={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(255, 127, 0, 0.3)';
+                e.currentTarget.style.boxShadow = 'none';
+                e.currentTarget.style.background = submitted ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 0, 0, 0.5)';
+              }}
             />
           </div>
         ))}
 
-        <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-          <button
-            className="btn"
-            onClick={() => alert('Thanks for playing! 👻')}
-            style={{ padding: '0.75rem 2rem' }}
-          >
-            Submit Answers (Just for Fun!)
-          </button>
-        </div>
+        {/* Submit Button */}
+        {!submitted && (
+          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+            <button
+              className="btn"
+              onClick={handleSubmit}
+              style={{ 
+                padding: '1rem 3rem',
+                fontSize: '1.2rem',
+                minWidth: '250px'
+              }}
+            >
+              🎃 Submit Answers (Just for Fun!)
+            </button>
+          </div>
+        )}
 
-        <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
+        {/* Thank You Message */}
+        {submitted && (
+          <div style={{
+            textAlign: 'center',
+            marginTop: '2rem',
+            padding: '2rem',
+            background: 'linear-gradient(135deg, rgba(57, 255, 20, 0.1) 0%, rgba(255, 127, 0, 0.1) 100%)',
+            borderRadius: '12px',
+            border: '2px solid rgba(57, 255, 20, 0.4)',
+            boxShadow: '0 0 30px rgba(57, 255, 20, 0.3)',
+            animation: 'pulse 2s ease-in-out infinite'
+          }}>
+            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🎉</div>
+            <h3 style={{ 
+              color: '#39FF14',
+              fontSize: '1.8rem',
+              marginBottom: '1rem',
+              textShadow: '0 0 15px rgba(57, 255, 20, 0.6)'
+            }}>
+              Thanks for Playing! 👻
+            </h3>
+            <p style={{ color: '#ddd', fontSize: '1.1rem' }}>
+              Your spooky spirit is appreciated!
+            </p>
+          </div>
+        )}
+
+        {/* Share Button */}
+        <div style={{ marginTop: '2rem', textAlign: 'center' }}>
           <button
             className="btn"
             onClick={() => {
@@ -152,10 +309,21 @@ export default function BonusQuestions() {
               }
             }}
             style={{
-              backgroundColor: '#FF7F00',
+              background: 'linear-gradient(135deg, #FF7F00 0%, #FF9933 100%)',
               color: '#000',
-              padding: '0.6rem 1.5rem',
-              fontSize: '1rem'
+              padding: '0.85rem 2rem',
+              fontSize: '1.1rem',
+              border: 'none',
+              fontWeight: 'bold',
+              boxShadow: '0 4px 15px rgba(255, 127, 0, 0.4)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
+              e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 127, 0, 0.6)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0) scale(1)';
+              e.currentTarget.style.boxShadow = '0 4px 15px rgba(255, 127, 0, 0.4)';
             }}
           >
             📤 Share Your Spooky Score!
@@ -163,7 +331,7 @@ export default function BonusQuestions() {
         </div>
       </div>
 
-      {/* Floating Ghost Keyframes — only needed if ghosts are rendered */}
+      {/* Floating Ghost Keyframes */}
       {!isLowPerformance && (
         <style>{`
           ${[...Array(5)].map((_, i) => `
@@ -174,6 +342,24 @@ export default function BonusQuestions() {
               75% { transform: translateY(${60 + i * 30}px) translateX(${i % 2 === 0 ? '-' : ''}40px); }
             }
           `).join('')}
+          
+          @keyframes fall {
+            to {
+              transform: translateY(100vh) rotate(360deg);
+              opacity: 0;
+            }
+          }
+          
+          @keyframes fadeInUp {
+            from {
+              opacity: 0;
+              transform: translateY(20px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
         `}</style>
       )}
 

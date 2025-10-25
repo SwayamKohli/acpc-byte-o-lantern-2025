@@ -4,11 +4,15 @@
   --color-deep-brown: #1A0A0A;
   --color-black: #000000;
   --color-white: #FFFFFF;
-
+  --color-blood-red: #8B0000;
+  --color-ghost-white: #F8F8FF;
+  --color-purple-haze: #4B0082;
+  --color-toxic-green: #39FF14;
+  
   /* Fonts */
   --font-sans: 'Creepster', cursive;
   --font-body: 'Inter', sans-serif;
-
+  
   /* Transitions */
   --transition: all 0.3s ease;
 }
@@ -20,12 +24,37 @@
 }
 
 body {
-  background-color: var(--color-deep-brown);
+  background: linear-gradient(135deg, #0a0a0f 0%, #1A0A0A 50%, #0a0a0f 100%);
   color: var(--color-white);
   font-family: var(--font-body);
   line-height: 1.6;
   overflow-x: hidden;
   min-height: 100vh;
+  position: relative;
+}
+
+/* Animated background particles */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    radial-gradient(2px 2px at 20% 30%, rgba(255, 127, 0, 0.3), transparent),
+    radial-gradient(2px 2px at 60% 70%, rgba(139, 0, 0, 0.3), transparent),
+    radial-gradient(1px 1px at 50% 50%, rgba(75, 0, 130, 0.3), transparent),
+    radial-gradient(1px 1px at 80% 10%, rgba(255, 127, 0, 0.3), transparent);
+  background-size: 200% 200%;
+  animation: particleFloat 20s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes particleFloat {
+  0%, 100% { background-position: 0% 0%, 100% 100%, 50% 50%, 80% 20%; }
+  50% { background-position: 100% 100%, 0% 0%, 80% 80%, 20% 80%; }
 }
 
 /* Prevent iOS zoom on input focus */
@@ -35,12 +64,12 @@ select {
   font-size: 16px !important;
 }
 
-/* Spooky button base */
+/* Enhanced spooky button */
 .btn {
   display: inline-block;
   min-height: 48px;
   padding: 0.75rem 1.5rem;
-  background-color: var(--color-pumpkin);
+  background: linear-gradient(135deg, var(--color-pumpkin) 0%, #FF9933 100%);
   color: var(--color-black);
   border: none;
   border-radius: 8px;
@@ -50,11 +79,53 @@ select {
   text-align: center;
   text-decoration: none;
   font-family: var(--font-body);
+  box-shadow: 0 4px 15px rgba(255, 127, 0, 0.4),
+              inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  font-size: 1.1rem;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s;
+}
+
+.btn:hover::before {
+  left: 100%;
 }
 
 .btn:hover {
-  background-color: #FF9933; /* Slightly lighter orange */
-  transform: scale(1.03);
+  background: linear-gradient(135deg, #FF9933 0%, var(--color-pumpkin) 100%);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(255, 127, 0, 0.6),
+              inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.btn:active {
+  transform: translateY(0) scale(1);
+}
+
+/* Glowing link style */
+.glow-link {
+  color: #FF7F00;
+  font-weight: bold;
+  text-decoration: none;
+  border-bottom: 1px dotted #FF7F00;
+  transition: all 0.3s ease;
+  padding-bottom: 2px;
+}
+
+.glow-link:hover {
+  color: #FF9933;
+  text-shadow: 0 0 10px rgba(255, 127, 0, 0.8);
+  border-bottom-color: #FF9933;
 }
 
 /* Responsive container */
@@ -63,41 +134,210 @@ select {
   max-width: 800px;
   margin: 0 auto;
   padding: 0 1.25rem;
+  position: relative;
+  z-index: 1;
 }
 
-/* Spooky title (poster-style) */
+/* Enhanced spooky title with dripping effect */
 .spooky-title {
   font-family: var(--font-sans);
   font-size: 2.5rem;
-  color: var(--color-white); 
+  color: var(--color-white);
   text-align: center;
   margin-bottom: 1.5rem;
-  animation: float 6s ease-in-out infinite;
-  text-shadow: 0 0 10px rgba(255, 127, 0, 0.7); /* Orange glow */
+  animation: float 6s ease-in-out infinite, pulse 3s ease-in-out infinite;
+  text-shadow: 
+    0 0 10px rgba(255, 127, 0, 0.8),
+    0 0 20px rgba(255, 127, 0, 0.6),
+    0 0 30px rgba(255, 127, 0, 0.4),
+    2px 2px 4px rgba(0, 0, 0, 0.8);
+  position: relative;
+  letter-spacing: 2px;
+  filter: drop-shadow(0 0 10px rgba(255, 127, 0, 0.5));
 }
 
 .spooky-title:hover {
   color: var(--color-pumpkin);
-  text-shadow: 0 0 12px rgba(255, 127, 0, 1);
+  text-shadow: 
+    0 0 15px rgba(255, 127, 0, 1),
+    0 0 30px rgba(255, 127, 0, 0.8),
+    0 0 45px rgba(255, 127, 0, 0.6),
+    2px 2px 4px rgba(0, 0, 0, 0.9);
+  animation: float 6s ease-in-out infinite, glitch 0.5s infinite;
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
 }
 
-/* Poster-style section headers (e.g., "Spot the Curse") */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes glitch {
+  0%, 100% { transform: translate(0); }
+  25% { transform: translate(-2px, 2px); }
+  50% { transform: translate(2px, -2px); }
+  75% { transform: translate(-2px, -2px); }
+}
+
+/* Enhanced section headers with underline effect */
 .section-header {
   font-family: var(--font-sans);
   font-size: 1.5rem;
   color: var(--color-pumpkin);
   text-align: center;
   margin: 1.5rem 0;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  text-shadow: 
+    0 0 5px rgba(255, 127, 0, 0.5),
+    2px 2px 3px rgba(0, 0, 0, 0.7);
+}
+
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-pumpkin), transparent);
+  box-shadow: 0 0 10px rgba(255, 127, 0, 0.6);
+}
+
+/* Card hover effects */
+.spooky-card {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(26, 10, 10, 0.9) 100%);
+  border: 1px solid rgba(255, 127, 0, 0.3);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.spooky-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 127, 0, 0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.spooky-card:hover::before {
+  opacity: 1;
+  animation: rotate 8s linear infinite;
+}
+
+.spooky-card:hover {
+  border-color: rgba(255, 127, 0, 0.6);
+  box-shadow: 
+    0 8px 32px rgba(255, 127, 0, 0.3),
+    inset 0 0 20px rgba(255, 127, 0, 0.1);
+  transform: translateY(-4px);
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Glowing text effect */
+.glow-text {
+  animation: textGlow 2s ease-in-out infinite;
+}
+
+@keyframes textGlow {
+  0%, 100% { 
+    text-shadow: 0 0 5px rgba(255, 127, 0, 0.5),
+                 0 0 10px rgba(255, 127, 0, 0.3);
+  }
+  50% { 
+    text-shadow: 0 0 10px rgba(255, 127, 0, 0.8),
+                 0 0 20px rgba(255, 127, 0, 0.6),
+                 0 0 30px rgba(255, 127, 0, 0.4);
+  }
+}
+
+/* Spooky list items with icons */
+.spooky-list {
+  list-style: none;
+  padding: 0;
+}
+
+.spooky-list li {
+  position: relative;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+  transition: var(--transition);
+}
+
+.spooky-list li::before {
+  content: '🎃';
+  position: absolute;
+  left: 0;
+  animation: iconBounce 2s ease-in-out infinite;
+}
+
+.spooky-list li:hover {
+  color: var(--color-pumpkin);
+  transform: translateX(5px);
+}
+
+@keyframes iconBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
 }
 
 /* Mobile-first responsive breakpoints */
 @media (min-width: 640px) {
-  .spooky-title { font-size: 3.5rem; }
-  .section-header { font-size: 2rem; }
+  .spooky-title { 
+    font-size: 3.5rem; 
+  }
+  .section-header { 
+    font-size: 2rem; 
+  }
+}
+
+/* Loading spinner */
+.loading-spinner {
+  border: 3px solid rgba(255, 127, 0, 0.3);
+  border-top: 3px solid var(--color-pumpkin);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 2rem auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Scroll animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
 }
